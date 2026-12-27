@@ -371,14 +371,93 @@
       </div>
     </section>
 
-    <!-- ROW 3: Mini-World-Monitor Layer (collapsible) -->
+    <!-- ROW 3: Region & Freizeit -->
+    <section class="space-y-2">
+      <div class="flex items-center gap-2 px-1">
+        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-muted">
+          Reihe 3 · Region &amp; Freizeit (RLP &amp; BaWü)
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Tile 7: Feiertage & Schulferien -->
+        <article id="tile-ferien" class="surface-card rounded-2xl p-4 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-semibold text-sm flex items-center gap-1.5">📅 Feiertage &amp; Ferien · RLP &amp; BaWü</h3>
+                <p class="text-[11px] text-muted">openholidaysapi.org (nächste 6 Monate)</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="holidaysStatus" class="px-2 py-0.5 text-[11px] font-medium rounded-full border border-theme text-muted">Lädt…</span>
+                <button onclick="loadHolidays()" title="Feiertage aktualisieren" class="btn-subtle p-1 rounded-lg border text-xs">↻</button>
+              </div>
+            </div>
+
+            <div id="holidaysContent" class="space-y-2 text-xs">
+              <div class="text-muted">Lade Feiertage &amp; Schulferien…</div>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-theme flex items-center justify-between text-[11px] text-muted">
+            <span id="holidaysTimestamp">Stand: –</span>
+            <div class="flex gap-2">
+              <a href="https://www.schulferien.org/deutschland/ferien/rheinland-pfalz/" target="_blank" rel="noopener" class="text-blue-400 hover:underline">RLP ↗</a>
+              <a href="https://www.schulferien.org/deutschland/ferien/baden-wuerttemberg/" target="_blank" rel="noopener" class="text-blue-400 hover:underline">BaWü ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tile 8: Veranstaltungen Worms & Karlsruhe -->
+        <article id="tile-events" class="surface-card rounded-2xl p-4 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-semibold text-sm flex items-center gap-1.5">🎭 Veranstaltungen · Worms &amp; KA</h3>
+                <p class="text-[11px] text-muted">Kuratierte Kalender + optional Ticketmaster API</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="eventsStatus" class="px-2 py-0.5 text-[11px] font-medium rounded-full border border-theme text-muted">Lädt…</span>
+                <button id="tmKeyToggle" title="Ticketmaster API-Key konfigurieren" class="btn-subtle px-1.5 py-1 rounded-lg border text-xs">🔑</button>
+                <button onclick="loadEvents()" title="Veranstaltungen aktualisieren" class="btn-subtle p-1 rounded-lg border text-xs">↻</button>
+              </div>
+            </div>
+
+            <div id="tmKeyBox" class="hidden mb-3 p-2.5 rounded-xl surface-subtle space-y-2 text-xs">
+              <div class="font-semibold text-indigo-400">Optional: Ticketmaster Discovery API-Key (nur lokal im Browser)</div>
+              <div class="flex gap-1.5">
+                <input id="tmKeyInput" type="password" placeholder="Consumer Key hier einfügen…" class="flex-1 px-2 py-1 rounded-lg border border-theme bg-transparent text-xs outline-none" />
+                <button id="tmKeySave" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-medium">Speichern</button>
+                <button id="tmKeyClear" class="btn-subtle px-2 py-1 rounded-lg border text-xs">Löschen</button>
+              </div>
+              <div class="text-[11px] text-muted">Ohne Key werden die direkten Veranstaltungskalender für Worms &amp; Karlsruhe angezeigt.</div>
+            </div>
+
+            <div id="eventsContent" class="space-y-2 text-xs">
+              <div class="text-muted">Lade Veranstaltungen…</div>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-theme flex items-center justify-between text-[11px] text-muted">
+            <span id="eventsTimestamp">Stand: –</span>
+            <div class="flex gap-2">
+              <a href="https://www.worms.de/neu-de/tourismus/veranstaltungen/index.php" target="_blank" rel="noopener" class="text-blue-400 hover:underline">worms.de ↗</a>
+              <a href="https://www.karlsruhe-erleben.de/veranstaltungen" target="_blank" rel="noopener" class="text-blue-400 hover:underline">karlsruhe ↗</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ROW 4: Mini-World-Monitor Layer (collapsible) -->
     <section class="surface-card rounded-2xl shadow-sm overflow-hidden">
       <details id="layer3Details" class="group">
         <summary class="px-4 py-3.5 flex items-center justify-between cursor-pointer list-none select-none hover:opacity-90">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-purple-500"></span>
             <span class="text-xs font-bold uppercase tracking-wider text-muted">
-              Reihe 3 · „Mini-World-Monitor“-Layer (Oberrheingraben)
+              Reihe 4 · „Mini-World-Monitor“-Layer (Oberrheingraben)
             </span>
           </div>
           <span class="text-xs font-medium text-blue-400 group-open:hidden">Ausklappen ▾</span>
@@ -450,7 +529,9 @@
       { id: 'auto', label: 'Auto-Fahrzeit', enabled: true },
       { id: 'wetter', label: 'Wetter', enabled: true },
       { id: 'luft', label: 'Luft & Pollen', enabled: true },
-      { id: 'pegel', label: 'Pegel', enabled: true }
+      { id: 'pegel', label: 'Pegel', enabled: true },
+      { id: 'ferien', label: 'Feiertage & Ferien', enabled: true },
+      { id: 'events', label: 'Events', enabled: true }
     ];
 
     const subEl = document.getElementById('header-subtitle');
@@ -1028,12 +1109,29 @@
       return map[code] || `WMO ${code}`;
     }
 
+    function formatDaylight(sec) {
+      if (!Number.isFinite(sec)) return '–';
+      const h = Math.floor(sec / 3600);
+      const m = Math.round((sec % 3600) / 60);
+      return `${h}h ${String(m).padStart(2, '0')}m`;
+    }
+
+    function shortDayLabel(dateStr, idx) {
+      if (idx === 0) return 'Heute';
+      if (idx === 1) return 'Morgen';
+      try {
+        return new Date(dateStr + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short' });
+      } catch {
+        return dateStr;
+      }
+    }
+
     async function loadWeather() {
       setBadge('weatherStatus', 'Lädt…');
       const container = document.getElementById('weatherContent');
       const res = await fetchWithFallback(
         'cache_weather_wo_ka',
-        'https://api.open-meteo.com/v1/forecast?latitude=49.6328,49.0069&longitude=8.3592,8.4037&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_gusts_10m&hourly=precipitation_probability&forecast_days=1&timezone=Europe%2FBerlin',
+        'https://api.open-meteo.com/v1/forecast?latitude=49.6328,49.0069&longitude=8.3592,8.4037&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_gusts_10m&hourly=precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunrise,sunset,daylight_duration&forecast_days=3&timezone=Europe%2FBerlin',
         { timeoutMs: 6000, maxStaleMs: 30 * 60 * 1000 }
       );
       if (!res.ok) {
@@ -1050,19 +1148,41 @@
       const list = Array.isArray(res.data) ? res.data : [res.data];
       container.innerHTML = list.map((item, idx) => {
         const c = item.current || {};
+        const d = item.daily || {};
         const maxProb = item.hourly?.precipitation_probability ? Math.max(...item.hourly.precipitation_probability.slice(0, 12)) : null;
         const probCls = maxProb >= 60 ? 'text-amber-400 font-semibold' : 'text-muted';
+        const sunrise = d.sunrise?.[0] ? d.sunrise[0].slice(11, 16) : '–';
+        const sunset = d.sunset?.[0] ? d.sunset[0].slice(11, 16) : '–';
+        const daylight = formatDaylight(d.daylight_duration?.[0]);
+
+        const trendDays = (d.time || []).slice(0, 3).map((dt, dIdx) => {
+          const icon = (wmoText(d.weather_code?.[dIdx]) || '').split(' ')[0] || '🌤️';
+          const tMin = Math.round(d.temperature_2m_min?.[dIdx] ?? 0);
+          const tMax = Math.round(d.temperature_2m_max?.[dIdx] ?? 0);
+          const rain = Number(d.precipitation_sum?.[dIdx] ?? 0);
+          return `
+            <div class="px-2 py-1 rounded-lg border border-theme text-center tabular-nums">
+              <div class="text-[10px] text-muted">${escapeHtml(shortDayLabel(dt, dIdx))}</div>
+              <div class="text-xs font-semibold">${icon} ${tMin}° / ${tMax}°</div>
+              <div class="text-[10px] ${rain >= 2 ? 'text-sky-400' : 'text-muted'}">${rain.toFixed(1)} mm</div>
+            </div>`;
+        }).join('');
+
         return `
-          <div class="p-3 rounded-xl surface-subtle flex items-center justify-between gap-3">
-            <div class="space-y-0.5">
-              <div class="font-bold text-sm">${cities[idx] || 'Ort'}</div>
-              <div class="text-muted">${escapeHtml(wmoText(c.weather_code))} · Wind ${Math.round(c.wind_speed_10m ?? 0)} km/h</div>
-              ${maxProb !== null ? `<div class="${probCls}">Regenrisiko (12h): ${maxProb}%</div>` : ''}
+          <div class="p-3 rounded-xl surface-subtle space-y-2">
+            <div class="flex items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <div class="font-bold text-sm">${cities[idx] || 'Ort'}</div>
+                <div class="text-muted">${escapeHtml(wmoText(c.weather_code))} · Wind ${Math.round(c.wind_speed_10m ?? 0)} km/h</div>
+                ${maxProb !== null ? `<div class="${probCls}">Regenrisiko (12h): ${maxProb}%</div>` : ''}
+                <div class="text-[11px] text-muted tabular-nums">☀️ ${sunrise} – ${sunset} Uhr · Tageslänge ${daylight}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xl font-bold text-sky-400 tabular-nums">${(c.temperature_2m ?? 0).toFixed(1)} °C</div>
+                <div class="text-muted tabular-nums">gefühlt ${(c.apparent_temperature ?? 0).toFixed(1)} °C</div>
+              </div>
             </div>
-            <div class="text-right shrink-0">
-              <div class="text-xl font-bold text-sky-400 tabular-nums">${(c.temperature_2m ?? 0).toFixed(1)} °C</div>
-              <div class="text-muted tabular-nums">gefühlt ${(c.apparent_temperature ?? 0).toFixed(1)} °C</div>
-            </div>
+            ${trendDays ? `<div class="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-theme">${trendDays}</div>` : ''}
           </div>`;
       }).join('');
       applyTileStatus('weatherStatus', 'weatherTimestamp', 'wetter', res);
@@ -1086,12 +1206,57 @@
       return `<span>${label}: <strong class="${cls}">${v}</strong></span>`;
     }
 
+    function computePollenTrend(hourly) {
+      if (!hourly || !Array.isArray(hourly.time) || hourly.time.length === 0) return '';
+      const types = [
+        { key: 'alder_pollen', name: 'Erle' },
+        { key: 'birch_pollen', name: 'Birke' },
+        { key: 'grass_pollen', name: 'Gräser' },
+        { key: 'ragweed_pollen', name: 'Ambrosia' }
+      ];
+      const byDay = {};
+      hourly.time.forEach((t, i) => {
+        const day = t.slice(0, 10);
+        if (!byDay[day]) byDay[day] = [];
+        byDay[day].push(i);
+      });
+      const days = Object.keys(byDay).sort().slice(0, 3);
+      if (days.length === 0) return '';
+
+      const dayPills = days.map((day, dIdx) => {
+        const indices = byDay[day];
+        let maxVal = 0;
+        let maxName = '–';
+        types.forEach(tp => {
+          const arr = hourly[tp.key] || [];
+          indices.forEach(idx => {
+            const v = Number(arr[idx] ?? 0);
+            if (v > maxVal) {
+              maxVal = v;
+              maxName = tp.name;
+            }
+          });
+        });
+        const rounded = Math.round(maxVal);
+        const cls = rounded > 50 ? 'text-rose-400' : rounded >= 10 ? 'text-amber-400' : 'text-emerald-400';
+        const label = dIdx === 0 ? 'Heute' : dIdx === 1 ? 'Morgen' : new Date(day + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short' });
+        const detail = rounded > 0 ? `${rounded} (${maxName})` : '0';
+        return `<span class="whitespace-nowrap">${escapeHtml(label)}: <strong class="${cls}">${detail}</strong></span>`;
+      }).join(' · ');
+
+      return `
+        <div class="pt-1 border-t border-theme text-[11px] text-muted tabular-nums flex flex-wrap gap-x-1.5 gap-y-0.5">
+          <span class="font-medium">3-Tage-Max:</span>
+          <span>${dayPills}</span>
+        </div>`;
+    }
+
     async function loadAirQuality() {
       setBadge('airStatus', 'Lädt…');
       const container = document.getElementById('airContent');
       const res = await fetchWithFallback(
         'cache_air_wo_ka',
-        'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=49.6328,49.0069&longitude=8.3592,8.4037&current=european_aqi,pm10,pm2_5,nitrogen_dioxide,uv_index,alder_pollen,birch_pollen,grass_pollen,ragweed_pollen&timezone=Europe%2FBerlin',
+        'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=49.6328,49.0069&longitude=8.3592,8.4037&current=european_aqi,pm10,pm2_5,nitrogen_dioxide,uv_index,alder_pollen,birch_pollen,grass_pollen,ragweed_pollen&hourly=alder_pollen,birch_pollen,grass_pollen,ragweed_pollen&forecast_days=3&timezone=Europe%2FBerlin',
         { timeoutMs: 6000, maxStaleMs: 60 * 60 * 1000 }
       );
       if (!res.ok) {
@@ -1105,6 +1270,7 @@
       container.innerHTML = list.map((item, idx) => {
         const c = item.current || {};
         const [label, badgeCls] = aqiLabel(c.european_aqi ?? 0);
+        const trendHtml = computePollenTrend(item.hourly);
         return `
           <div class="p-3 rounded-xl surface-subtle space-y-1.5">
             <div class="flex items-center justify-between">
@@ -1124,6 +1290,7 @@
               ${pollenPill('Gräser', c.grass_pollen)}
               ${pollenPill('Ambrosia', c.ragweed_pollen)}
             </div>
+            ${trendHtml}
           </div>`;
       }).join('');
       applyTileStatus('airStatus', 'airTimestamp', 'luft', res);
@@ -1192,7 +1359,229 @@
     }
 
 
-    // --- 9. Row 3: Oberrheingraben Earthquakes ---
+    // --- 8. Feiertage & Schulferien (openholidaysapi.org) ---
+    function formatDeDate(iso) {
+      if (!iso) return '–';
+      try {
+        return new Date(iso + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
+      } catch {
+        return iso;
+      }
+    }
+
+    function holidayNameDe(item) {
+      const names = item.name || [];
+      const de = names.find(n => n.language === 'DE');
+      return de?.text || names[0]?.text || 'Feiertag / Ferien';
+    }
+
+    async function loadHolidays() {
+      setBadge('holidaysStatus', 'Lädt…');
+      const container = document.getElementById('holidaysContent');
+      const now = new Date();
+      const todayIso = now.toISOString().slice(0, 10);
+      const endIso = new Date(now.getTime() + 180 * 86400000).toISOString().slice(0, 10);
+      const maxStale = 12 * 60 * 60 * 1000;
+
+      const endpoints = [
+        { key: 'cache_hol_pub_rp', state: 'RLP', kind: 'pub', url: `https://openholidaysapi.org/PublicHolidays?countryIsoCode=DE&subdivisionCode=DE-RP&languageIsoCode=DE&validFrom=${todayIso}&validTo=${endIso}` },
+        { key: 'cache_hol_pub_bw', state: 'BaWü', kind: 'pub', url: `https://openholidaysapi.org/PublicHolidays?countryIsoCode=DE&subdivisionCode=DE-BW&languageIsoCode=DE&validFrom=${todayIso}&validTo=${endIso}` },
+        { key: 'cache_hol_sch_rp', state: 'RLP', kind: 'sch', url: `https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&subdivisionCode=DE-RP&languageIsoCode=DE&validFrom=${todayIso}&validTo=${endIso}` },
+        { key: 'cache_hol_sch_bw', state: 'BaWü', kind: 'sch', url: `https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&subdivisionCode=DE-BW&languageIsoCode=DE&validFrom=${todayIso}&validTo=${endIso}` }
+      ];
+
+      const results = await Promise.all(
+        endpoints.map(async ep => ({ ...ep, res: await fetchWithFallback(ep.key, ep.url, { timeoutMs: 6000, maxStaleMs: maxStale }) }))
+      );
+
+      const anyOk = results.some(x => x.res.ok);
+      const combinedRes = {
+        ok: anyOk,
+        stale: results.some(x => x.res.stale),
+        expired: results.some(x => x.res.expired),
+        errorKind: results.find(x => !x.res.ok || x.res.errorKind)?.res.errorKind,
+        fetchedAt: results.find(x => x.res.fetchedAt)?.res.fetchedAt
+      };
+
+      if (!anyOk) {
+        container.innerHTML = `<div class="p-3 rounded-xl surface-subtle text-rose-400">Feiertage nicht erreichbar (${escapeHtml(combinedRes.errorKind)})</div>`;
+        applyTileStatus('holidaysStatus', 'holidaysTimestamp', 'ferien', combinedRes);
+        return;
+      }
+
+      // Merge public holidays
+      const pubMap = new Map();
+      results.filter(r => r.kind === 'pub' && r.res.ok && Array.isArray(r.res.data)).forEach(r => {
+        r.res.data.forEach(item => {
+          const name = holidayNameDe(item);
+          const mapKey = `${item.startDate}|${name}`;
+          if (!pubMap.has(mapKey)) {
+            pubMap.set(mapKey, { startDate: item.startDate, name, states: new Set([r.state]) });
+          } else {
+            pubMap.get(mapKey).states.add(r.state);
+          }
+        });
+      });
+      const pubList = Array.from(pubMap.values())
+        .sort((a, b) => a.startDate.localeCompare(b.startDate))
+        .slice(0, 4);
+
+      // Merge school holidays
+      const schList = [];
+      results.filter(r => r.kind === 'sch' && r.res.ok && Array.isArray(r.res.data)).forEach(r => {
+        r.res.data.forEach(item => {
+          schList.push({
+            startDate: item.startDate,
+            endDate: item.endDate,
+            name: holidayNameDe(item),
+            state: r.state,
+            active: item.startDate <= todayIso && item.endDate >= todayIso
+          });
+        });
+      });
+      schList.sort((a, b) => a.startDate.localeCompare(b.startDate));
+      const topSch = schList.slice(0, 4);
+
+      const pubHtml = pubList.length
+        ? pubList.map(h => {
+            const st = Array.from(h.states).join(' & ');
+            const isSoon = (new Date(h.startDate + 'T12:00:00') - now) <= 14 * 86400000;
+            return `
+              <div class="flex items-center justify-between gap-2 py-1 border-b border-theme last:border-b-0">
+                <span class="truncate font-medium">${escapeHtml(h.name)}</span>
+                <span class="shrink-0 tabular-nums text-[11px]">
+                  <span class="px-1.5 py-0.5 rounded border border-theme text-muted mr-1">${escapeHtml(st)}</span>
+                  <strong class="${isSoon ? 'text-emerald-400' : ''}">${formatDeDate(h.startDate)}</strong>
+                </span>
+              </div>`;
+          }).join('')
+        : '<div class="text-muted">Keine Feiertage in den nächsten 6 Monaten.</div>';
+
+      const schHtml = topSch.length
+        ? topSch.map(s => `
+            <div class="flex items-center justify-between gap-2 py-1 border-b border-theme last:border-b-0">
+              <span class="truncate">
+                ${s.active ? '<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-semibold mr-1">läuft</span>' : ''}
+                <span class="font-medium">${escapeHtml(s.name)}</span>
+              </span>
+              <span class="shrink-0 tabular-nums text-[11px] text-muted">
+                <span class="px-1.5 py-0.5 rounded border border-theme mr-1">${escapeHtml(s.state)}</span>
+                ${formatDeDate(s.startDate).slice(0, 6)}–${formatDeDate(s.endDate)}
+              </span>
+            </div>`).join('')
+        : '<div class="text-muted">Keine Schulferien im Zeitraum.</div>';
+
+      container.innerHTML = `
+        <div class="p-2.5 rounded-xl surface-subtle space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-muted">Nächste Feiertage</div>
+          ${pubHtml}
+        </div>
+        <div class="p-2.5 rounded-xl surface-subtle space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-muted">Schulferien (RLP &amp; BaWü)</div>
+          ${schHtml}
+        </div>`;
+
+      applyTileStatus('holidaysStatus', 'holidaysTimestamp', 'ferien', combinedRes);
+    }
+
+    // --- 9. Veranstaltungen Worms & Karlsruhe ---
+    const TM_KEY_STORAGE = 'rn_monitor_tm_key';
+    const CURATED_EVENTS_HTML = `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div class="p-2.5 rounded-xl surface-subtle space-y-1.5">
+          <div class="font-semibold text-xs text-indigo-400">Worms &amp; Rheinhessen</div>
+          <div class="space-y-1 text-[11px]">
+            <div><a href="https://www.worms.de/neu-de/tourismus/veranstaltungen/index.php" target="_blank" rel="noopener" class="text-blue-400 hover:underline font-medium">Offizieller Kalender worms.de ↗</a></div>
+            <div><a href="https://www.nibelungenfestspiele.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Nibelungen-Festspiele ↗</a></div>
+            <div><a href="https://www.das-wormser.de/das-wormser/programm/" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Das Wormser · Kultur &amp; Bühne ↗</a></div>
+          </div>
+        </div>
+        <div class="p-2.5 rounded-xl surface-subtle space-y-1.5">
+          <div class="font-semibold text-xs text-indigo-400">Karlsruhe &amp; Umgebung</div>
+          <div class="space-y-1 text-[11px]">
+            <div><a href="https://www.karlsruhe-erleben.de/veranstaltungen" target="_blank" rel="noopener" class="text-blue-400 hover:underline font-medium">Veranstaltungskalender KA ↗</a></div>
+            <div><a href="https://zkm.de/de/ausstellungen-veranstaltungen" target="_blank" rel="noopener" class="text-blue-400 hover:underline">ZKM · Ausstellungen &amp; Events ↗</a></div>
+            <div><a href="https://www.staatstheater.karlsruhe.de/spielplan/" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Badisches Staatstheater ↗</a></div>
+          </div>
+        </div>
+      </div>`;
+
+    document.getElementById('tmKeyToggle').addEventListener('click', () => {
+      const box = document.getElementById('tmKeyBox');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('tmKeyInput').value = localStorage.getItem(TM_KEY_STORAGE) || '';
+      }
+    });
+
+    document.getElementById('tmKeySave').addEventListener('click', () => {
+      const val = document.getElementById('tmKeyInput').value.trim();
+      if (val) {
+        localStorage.setItem(TM_KEY_STORAGE, val);
+      } else {
+        localStorage.removeItem(TM_KEY_STORAGE);
+      }
+      document.getElementById('tmKeyBox').classList.add('hidden');
+      loadEvents();
+    });
+
+    document.getElementById('tmKeyClear').addEventListener('click', () => {
+      localStorage.removeItem(TM_KEY_STORAGE);
+      document.getElementById('tmKeyInput').value = '';
+      document.getElementById('tmKeyBox').classList.add('hidden');
+      loadEvents();
+    });
+
+    async function loadEvents() {
+      setBadge('eventsStatus', 'Lädt…');
+      const container = document.getElementById('eventsContent');
+      const tmKey = localStorage.getItem(TM_KEY_STORAGE) || '';
+
+      if (!tmKey) {
+        container.innerHTML = CURATED_EVENTS_HTML;
+        applyTileStatus('eventsStatus', 'eventsTimestamp', 'events', {
+          ok: true,
+          stale: false,
+          fetchedAt: Date.now()
+        });
+        return;
+      }
+
+      const url = `https://app.ticketmaster.com/discovery/v2/events.json?apikey=${encodeURIComponent(tmKey)}&latlong=49.32,8.38&radius=50&unit=km&size=6&sort=date,asc&locale=*`;
+      const res = await fetchWithFallback('cache_events_tm', url, { timeoutMs: 6000, maxStaleMs: 30 * 60 * 1000 });
+
+      if (!res.ok) {
+        container.innerHTML = `
+          <div class="p-2.5 rounded-xl surface-subtle text-amber-400 text-[11px] mb-2">
+            Ticketmaster API nicht erreichbar (${escapeHtml(res.errorKind)}) – zeige direkte Kalender:
+          </div>
+          ${CURATED_EVENTS_HTML}`;
+        applyTileStatus('eventsStatus', 'eventsTimestamp', 'events', res);
+        return;
+      }
+
+      const evs = res.data?._embedded?.events || [];
+      const liveHtml = evs.length
+        ? `<div class="p-2.5 rounded-xl surface-subtle space-y-1">
+             <div class="text-[11px] font-semibold uppercase tracking-wide text-muted">Live-Events (50 km um Worms/KA)</div>
+             ${evs.map(ev => {
+               const dt = ev.dates?.start?.localDate ? formatDeDate(ev.dates.start.localDate) : '–';
+               const tm = ev.dates?.start?.localTime ? ev.dates.start.localTime.slice(0, 5) : '';
+               const venue = ev._embedded?.venues?.[0]?.city?.name || ev._embedded?.venues?.[0]?.name || '';
+               return `
+                 <div class="flex items-center justify-between gap-2 py-1 border-b border-theme last:border-b-0">
+                   <a href="${escapeHtml(ev.url || '#')}" target="_blank" rel="noopener" class="truncate font-medium text-blue-400 hover:underline">${escapeHtml(ev.name || 'Event')}</a>
+                   <span class="shrink-0 text-[11px] text-muted tabular-nums">${escapeHtml(venue)} · ${dt}${tm ? ` ${tm}` : ''}</span>
+                 </div>`;
+             }).join('')}
+           </div>`
+        : '<div class="p-2.5 rounded-xl surface-subtle text-muted text-[11px]">Keine Ticketmaster-Events im Umkreis gefunden.</div>';
+
+      container.innerHTML = liveHtml + CURATED_EVENTS_HTML;
+      applyTileStatus('eventsStatus', 'eventsTimestamp', 'events', res);
+    }
+
+    // --- 10. Row 4: Oberrheingraben Earthquakes ---
     async function loadQuakes() {
       setBadge('quakeStatus', 'Lädt…');
       const container = document.getElementById('quakeContent');
@@ -1233,6 +1622,8 @@
       loadWeather();
       loadAirQuality();
       loadPegel();
+      loadHolidays();
+      loadEvents();
       if (document.getElementById('layer3Details').open) {
         loadQuakes();
       }
