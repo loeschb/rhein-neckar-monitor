@@ -859,6 +859,7 @@
           const transitLegs = (it.legs || []).filter(l => l.mode && l.mode !== 'WALK');
           const transfers = Math.max(0, transitLegs.length - 1);
           const lines = transitLegs.map(l => l.displayName || l.routeShortName || l.mode).filter(Boolean);
+          const hasCancelled = transitLegs.some(l => l.cancelled || l.tripCancelled);
           const maxDelay = transitLegs.reduce((acc, l) => {
             const s = l.scheduledStartTime || l.startTime;
             const a = l.startTime || s;
@@ -866,18 +867,39 @@
             return Math.max(acc, d);
           }, 0);
 
-          const transferBadge = transfers === 0
-            ? `<span class="text-emerald-400 font-semibold">Direkt</span>`
-            : `<span class="text-amber-400">${transfers} Umstieg${transfers > 1 ? 'e' : ''}</span>`;
+          let minGap = null;
+          for (let i = 0; i < transitLegs.length - 1; i++) {
+            const endA = transitLegs[i].endTime;
+            const startB = transitLegs[i + 1].startTime;
+            if (endA && startB) {
+              const gap = Math.round((new Date(startB) - new Date(endA)) / 60000);
+              if (minGap === null || gap < minGap) minGap = gap;
+            }
+          }
 
-          const delayBadge = maxDelay > 0
-            ? `<span class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 tabular-nums">+${maxDelay}m</span>`
-            : `<span class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">planm.</span>`;
+          let transferBadge = `<span class="text-emerald-400 font-semibold">Direkt</span>`;
+          if (transfers > 0) {
+            const gapText = minGap !== null ? ` · ${minGap}m Puffer` : '';
+            const tight = minGap !== null && minGap < 6;
+            transferBadge = tight
+              ? `<span class="text-rose-400 font-semibold">⚠️ ${transfers} Umstieg${transfers > 1 ? 'e' : ''} (${minGap}m knapp)</span>`
+              : `<span class="text-amber-400">${transfers} Umstieg${transfers > 1 ? 'e' : ''}${gapText}</span>`;
+          }
+
+          let delayBadge = `<span class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">planm.</span>`;
+          if (hasCancelled) {
+            delayBadge = `<span class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">Ausfall!</span>`;
+          } else if (maxDelay > 0) {
+            const cls = maxDelay >= 10
+              ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+              : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+            delayBadge = `<span class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold border ${cls} tabular-nums">+${maxDelay}m</span>`;
+          }
 
           return `
             <div class="p-2.5 rounded-xl surface-subtle space-y-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-bold tabular-nums text-sm">${dep} → ${arr}</span>
+                <span class="font-bold tabular-nums text-sm ${hasCancelled ? 'line-through text-muted' : ''}">${dep} → ${arr}</span>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <span class="text-muted tabular-nums">${durMin} min</span>
                   ${delayBadge}
