@@ -51,6 +51,38 @@
     .live-dot {
       animation: pulse-dot 2s infinite;
     }
+    .health-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 0.75rem;
+    }
+    .health-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-col);
+      background: var(--bg-subtle);
+      color: inherit;
+      cursor: pointer;
+      line-height: 1.4;
+      transition: filter 0.15s ease;
+    }
+    .health-chip:hover { filter: brightness(0.92); }
+    .health-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+    .health-chip[data-state="live"]    .health-dot { background: #34d399; }
+    .health-chip[data-state="stale"]   .health-dot { background: #fbbf24; }
+    .health-chip[data-state="error"]   .health-dot { background: #fb7185; }
+    .health-chip[data-state="loading"] .health-dot { background: #94a3b8; }
   </style>
 </head>
 <body class="dark-theme antialiased m-0 p-0 min-h-screen">
@@ -69,9 +101,10 @@
             Direktmodus
           </span>
         </div>
-        <p class="text-xs text-muted">
-          Regionales Echtzeit-Lagebild · Bahn, Pendelrouten, Autobahn, Rheinbrücken, Wetter, Pollen, Pegel &amp; Spritpreise
+        <p id="header-subtitle" class="text-xs text-muted">
+          Regionales Echtzeit-Lagebild · Bahn, Pendelrouten, Autobahn, Rheinbrücken, Wetter, Pollen, Pegel
         </p>
+        <div id="health-bar" class="health-bar" aria-label="Quellen-Status"></div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -110,7 +143,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
         <!-- Card 1: Deutsche Bahn Abfahrten -->
-        <article class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-blue-500">
+        <article id="tile-bahn" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-blue-500">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-start gap-2.5">
               <span class="text-lg leading-none mt-0.5">🚆</span>
@@ -151,7 +184,7 @@
         </article>
 
         <!-- Card 2: Direkte Pendel-Verbindung -->
-        <article class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-indigo-500">
+        <article id="tile-transitous" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-indigo-500">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-start gap-2.5">
               <span class="text-lg leading-none mt-0.5">🔀</span>
@@ -182,7 +215,7 @@
         </article>
 
         <!-- Card 3: Autobahn & B9 -->
-        <article class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-amber-500">
+        <article id="tile-autobahn" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-amber-500">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-start gap-2.5">
               <span class="text-lg leading-none mt-0.5">🛣️</span>
@@ -233,7 +266,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
 
         <!-- Card 4: Rheinbrücken-Fokus -->
-        <article class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-rose-500">
+        <article id="tile-bruecken" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-rose-500">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-start gap-2.5">
               <span class="text-lg leading-none mt-0.5">🌉</span>
@@ -262,7 +295,7 @@
         </article>
 
         <!-- Card 5: Wetter -->
-        <article class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-sky-500">
+        <article id="tile-wetter" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-sky-500">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-start gap-2.5">
               <span class="text-lg leading-none mt-0.5">🌤️</span>
@@ -288,7 +321,7 @@
         </article>
 
         <!-- Card 6: Luftqualität & Pollenflug -->
-        <article class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-emerald-500">
+        <article id="tile-luft" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-emerald-500">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-start gap-2.5">
               <span class="text-lg leading-none mt-0.5">🍃</span>
@@ -334,7 +367,7 @@
         </article>
 
         <!-- Card 7: Rhein-Pegel -->
-        <article class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-cyan-500">
+        <article id="tile-pegel" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-cyan-500">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-start gap-2.5">
               <span class="text-lg leading-none mt-0.5">🌊</span>
@@ -460,6 +493,65 @@
       document.getElementById('airInfoBox').classList.toggle('hidden');
     });
 
+    // --- Modules & Health Bar ---
+    const MODULES = [
+      { id: 'bahn', label: 'Bahn', enabled: true },
+      { id: 'transitous', label: 'Pendelrouten', enabled: true },
+      { id: 'autobahn', label: 'Autobahn & B9', enabled: true },
+      { id: 'bruecken', label: 'Rheinbrücken', enabled: true },
+      { id: 'wetter', label: 'Wetter', enabled: true },
+      { id: 'luft', label: 'Luft & Pollen', enabled: true },
+      { id: 'pegel', label: 'Pegel', enabled: true },
+      { id: 'sprit', label: 'Spritpreise', enabled: false }
+    ];
+
+    const subEl = document.getElementById('header-subtitle');
+    if (subEl) {
+      subEl.textContent = 'Regionales Echtzeit-Lagebild · ' + MODULES.filter(m => m.enabled).map(m => m.label).join(', ');
+    }
+
+    const healthState = {};
+
+    function renderHealthBar() {
+      const bar = document.getElementById('health-bar');
+      if (!bar) return;
+      bar.innerHTML = MODULES.filter(m => m.enabled).map(m => {
+        const entry = healthState[m.id] || { state: 'loading', detail: 'Lädt…' };
+        return `
+          <button type="button" class="health-chip"
+                  data-state="${escapeHtml(entry.state)}"
+                  title="${escapeHtml(m.label)}: ${escapeHtml(entry.detail)}"
+                  onclick="document.getElementById('tile-${m.id}')?.scrollIntoView({ behavior: 'smooth', block: 'center' })">
+            <span class="health-dot" aria-hidden="true"></span>
+            <span>${escapeHtml(m.label)}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function updateHealth(moduleId, result) {
+      if (!result || !result.ok) {
+        healthState[moduleId] = {
+          state: 'error',
+          detail: `Fehler (${result?.errorKind || 'UNKNOWN'})`
+        };
+      } else if (result.stale) {
+        const mins = Math.max(1, Math.round((Date.now() - result.fetchedAt) / 60000));
+        healthState[moduleId] = {
+          state: result.expired ? 'error' : 'stale',
+          detail: `Cache · vor ${mins} Min. (${result.errorKind})`
+        };
+      } else {
+        const time = new Date(result.fetchedAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        healthState[moduleId] = {
+          state: 'live',
+          detail: `Live · ${time} Uhr`
+        };
+      }
+      renderHealthBar();
+    }
+
+    renderHealthBar();
+
     // --- Helpers ---
     function nowTime() {
       return new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -486,6 +578,66 @@
     function setTimestamp(id) {
       const el = document.getElementById(id);
       if (el) el.textContent = `Stand: ${nowTime()}`;
+    }
+
+    function applyTileStatus(statusId, tsId, moduleId, result) {
+      updateHealth(moduleId, result);
+      const tsEl = document.getElementById(tsId);
+      if (!result || !result.ok) {
+        setBadge(statusId, result?.errorKind === 'CORS_OR_NETWORK' ? 'CORS / Offline' : 'Fehler', 'err');
+        if (tsEl) tsEl.textContent = `Stand: – · ${result?.errorKind || 'Fehler'}`;
+        return;
+      }
+      const timeStr = new Date(result.fetchedAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+      if (result.stale) {
+        const mins = Math.max(1, Math.round((Date.now() - result.fetchedAt) / 60000));
+        setBadge(statusId, result.expired ? 'Veraltet' : 'Cache', result.expired ? 'err' : 'warn');
+        if (tsEl) tsEl.textContent = `Stand: ${timeStr} (vor ${mins} Min.) · Cache (${result.errorKind})`;
+      } else {
+        setBadge(statusId, 'Live', 'ok');
+        if (tsEl) tsEl.textContent = `Stand: ${timeStr} Uhr · Live`;
+      }
+    }
+
+    async function fetchWithFallback(cacheKey, url, { timeoutMs = 6000, maxStaleMs = 15 * 60 * 1000 } = {}) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+        clearTimeout(timer);
+        if (!res.ok) {
+          throw Object.assign(new Error(`HTTP ${res.status}`), { kind: res.status === 429 ? 'RATE_LIMIT' : 'HTTP_ERROR' });
+        }
+        const data = await res.json();
+        const record = { data, fetchedAt: Date.now() };
+        try { localStorage.setItem(cacheKey, JSON.stringify(record)); } catch (_) {}
+        return { ok: true, stale: false, source: 'LIVE', data, fetchedAt: record.fetchedAt };
+      } catch (err) {
+        clearTimeout(timer);
+        const kind =
+          err.name === 'AbortError' ? 'TIMEOUT' :
+          err instanceof TypeError ? 'CORS_OR_NETWORK' :
+          (err.kind || 'UNKNOWN');
+
+        try {
+          const cachedRaw = localStorage.getItem(cacheKey);
+          if (cachedRaw) {
+            const cached = JSON.parse(cachedRaw);
+            const ageMs = Date.now() - cached.fetchedAt;
+            return {
+              ok: true,
+              stale: true,
+              expired: ageMs > maxStaleMs,
+              source: `CACHE (${kind})`,
+              errorKind: kind,
+              data: cached.data,
+              fetchedAt: cached.fetchedAt
+            };
+          }
+        } catch (_) {}
+
+        return { ok: false, stale: false, source: 'ERROR', errorKind: kind, data: null, fetchedAt: null };
+      }
     }
 
     async function fetchWithTimeout(url, timeoutMs = 8000) {
@@ -570,75 +722,79 @@
       const container = document.getElementById('dbContent');
       const includeBus = document.getElementById('includeBusToggle').checked;
       const modeParam = includeBus ? ALL_MODES : RAIL_MODES;
+      const cacheKey = `cache_db_${currentStation}_${includeBus ? 'bus' : 'rail'}`;
 
-      try {
-        const stopId = await resolveStopId(currentStation);
-        const query = stopId
-          ? `stopId=${encodeURIComponent(stopId)}&n=9&mode=${modeParam}&withAlerts=false`
-          : `center=${STATION_FALLBACK_COORDS[currentStation] || '49.6345,8.3563'}&radius=250&n=9&mode=${modeParam}&withAlerts=false`;
+      let stopId = null;
+      try { stopId = await resolveStopId(currentStation); } catch (_) {}
+      const query = stopId
+        ? `stopId=${encodeURIComponent(stopId)}&n=9&mode=${modeParam}&withAlerts=false`
+        : `center=${STATION_FALLBACK_COORDS[currentStation] || '49.6345,8.3563'}&radius=250&n=9&mode=${modeParam}&withAlerts=false`;
 
-        const data = await fetchWithTimeout(
-          `https://api.transitous.org/api/v6/stoptimes?${query}`,
-          9000
-        );
-        const deps = (data.stopTimes || []).slice(0, 6);
-        if (deps.length === 0) {
-          container.innerHTML = `<div class="text-muted py-4 text-center">Keine bevorstehenden Abfahrten gefunden.</div>`;
-        } else {
-          container.innerHTML = deps.map(st => {
-            const p = st.place || {};
-            const schedStr = p.scheduledDeparture || p.departure;
-            const liveStr = p.departure || p.scheduledDeparture;
-            const planned = schedStr ? new Date(schedStr).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '–';
-            const delayMin = (schedStr && liveStr)
-              ? Math.round((new Date(liveStr) - new Date(schedStr)) / 60000)
-              : 0;
-            const lineRaw = st.displayName || st.routeShortName || st.mode || 'Zug';
-            const line = escapeHtml(lineRaw);
-            const dir = escapeHtml(st.headsign || '–');
-            const platRaw = p.track || p.scheduledTrack || '';
-            const plat = escapeHtml(platRaw ? platRaw.replace(/^Gl\.\s*/i, '') : '–');
-            const platChanged = p.track && p.scheduledTrack && p.track !== p.scheduledTrack;
-            const cancelled = Boolean(st.cancelled || st.tripCancelled);
+      const res = await fetchWithFallback(
+        cacheKey,
+        `https://api.transitous.org/api/v6/stoptimes?${query}`,
+        { timeoutMs: 6000, maxStaleMs: 10 * 60 * 1000 }
+      );
 
-            let delayBadge = st.realTime
-              ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 tabular-nums whitespace-nowrap">pünktlich</span>`
-              : `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium surface-subtle text-muted tabular-nums whitespace-nowrap">Plan</span>`;
-
-            if (cancelled) {
-              delayBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30 whitespace-nowrap">fällt aus</span>`;
-            } else if (delayMin > 0) {
-              const cls = delayMin >= 10
-                ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
-                : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
-              delayBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${cls} tabular-nums whitespace-nowrap">+${delayMin} min</span>`;
-            }
-
-            return `
-              <div class="flex items-center justify-between gap-2 py-1.5 border-b border-theme last:border-b-0">
-                <div class="min-w-0 flex items-center gap-1.5">
-                  <span class="font-bold tabular-nums shrink-0">${planned}</span>
-                  <span class="px-1.5 py-0.5 rounded border font-mono text-[11px] font-semibold whitespace-nowrap shrink-0 ${lineBadgeStyle(lineRaw)}">${line}</span>
-                  <span class="truncate ${cancelled ? 'line-through text-muted' : ''}">${dir}</span>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="text-xs whitespace-nowrap ${platChanged ? 'text-amber-400 font-semibold' : 'text-muted'}">Gl. ${plat}</span>
-                  ${delayBadge}
-                </div>
-              </div>
-            `;
-          }).join('');
-        }
-        setBadge('dbStatus', 'Live', 'ok');
-      } catch (err) {
+      if (!res.ok) {
         container.innerHTML = `
-          <div class="p-3 rounded-xl surface-subtle text-muted space-y-1">
-            <div class="font-semibold text-rose-400">Bahn-API aktuell nicht erreichbar</div>
-            <div>Ursache: ${escapeHtml(err.name === 'AbortError' ? 'Timeout (9s)' : err.message)}</div>
+          <div class="p-3 rounded-xl surface-subtle text-muted space-y-1.5">
+            <div class="font-semibold text-rose-400">Bahn-API aktuell nicht erreichbar (${escapeHtml(res.errorKind)})</div>
+            <div><a href="https://www.bahn.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Direkt auf bahn.de prüfen ↗</a></div>
           </div>`;
-        setBadge('dbStatus', 'Fehler', 'err');
+        applyTileStatus('dbStatus', 'dbTimestamp', 'bahn', res);
+        return;
       }
-      setTimestamp('dbTimestamp');
+
+      const deps = (res.data?.stopTimes || []).slice(0, 6);
+      if (deps.length === 0) {
+        container.innerHTML = `<div class="text-muted py-4 text-center">Keine bevorstehenden Abfahrten gefunden.</div>`;
+      } else {
+        container.innerHTML = deps.map(st => {
+          const p = st.place || {};
+          const schedStr = p.scheduledDeparture || p.departure;
+          const liveStr = p.departure || p.scheduledDeparture;
+          const planned = schedStr ? new Date(schedStr).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '–';
+          const delayMin = (schedStr && liveStr)
+            ? Math.round((new Date(liveStr) - new Date(schedStr)) / 60000)
+            : 0;
+          const lineRaw = st.displayName || st.routeShortName || st.mode || 'Zug';
+          const line = escapeHtml(lineRaw);
+          const dir = escapeHtml(st.headsign || '–');
+          const platRaw = p.track || p.scheduledTrack || '';
+          const plat = escapeHtml(platRaw ? platRaw.replace(/^Gl\.\s*/i, '') : '–');
+          const platChanged = p.track && p.scheduledTrack && p.track !== p.scheduledTrack;
+          const cancelled = Boolean(st.cancelled || st.tripCancelled);
+
+          let delayBadge = st.realTime
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 tabular-nums whitespace-nowrap">pünktlich</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium surface-subtle text-muted tabular-nums whitespace-nowrap">Plan</span>`;
+
+          if (cancelled) {
+            delayBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30 whitespace-nowrap">fällt aus</span>`;
+          } else if (delayMin > 0) {
+            const cls = delayMin >= 10
+              ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+              : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+            delayBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${cls} tabular-nums whitespace-nowrap">+${delayMin} min</span>`;
+          }
+
+          return `
+            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-theme last:border-b-0">
+              <div class="min-w-0 flex items-center gap-1.5">
+                <span class="font-bold tabular-nums shrink-0">${planned}</span>
+                <span class="px-1.5 py-0.5 rounded border font-mono text-[11px] font-semibold whitespace-nowrap shrink-0 ${lineBadgeStyle(lineRaw)}">${line}</span>
+                <span class="truncate ${cancelled ? 'line-through text-muted' : ''}">${dir}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs whitespace-nowrap ${platChanged ? 'text-amber-400 font-semibold' : 'text-muted'}">Gl. ${plat}</span>
+                ${delayBadge}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      applyTileStatus('dbStatus', 'dbTimestamp', 'bahn', res);
     }
 
     // --- 2. Direkte Pendel-Verbindung (Transitous /api/v6/plan) ---
@@ -664,62 +820,77 @@
       setBadge('routeStatus', 'Lädt…');
       const container = document.getElementById('routeContent');
       const cfg = ROUTES[currentRouteKey];
+
+      let fromId = null;
+      let toId = null;
       try {
-        const [fromId, toId] = await Promise.all([resolveStopId(cfg.from), resolveStopId(cfg.to)]);
-        const fromParam = fromId || STATION_FALLBACK_COORDS[cfg.from];
-        const toParam = toId || STATION_FALLBACK_COORDS[cfg.to];
-        const data = await fetchWithTimeout(
-          `https://api.transitous.org/api/v6/plan?fromPlace=${encodeURIComponent(fromParam)}&toPlace=${encodeURIComponent(toParam)}&transitModes=${RAIL_MODES}&detailedTransfers=false`,
-          10000
-        );
-        const itins = (data.itineraries || []).slice(0, 4);
-        if (itins.length === 0) {
-          container.innerHTML = `<div class="text-muted py-4 text-center">Keine Zugverbindung gefunden.</div>`;
-        } else {
-          container.innerHTML = itins.map(it => {
-            const dep = it.startTime ? new Date(it.startTime).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '–';
-            const arr = it.endTime ? new Date(it.endTime).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '–';
-            const durMin = it.duration ? Math.round(it.duration / 60) : '–';
-            const transitLegs = (it.legs || []).filter(l => l.mode && l.mode !== 'WALK');
-            const transfers = Math.max(0, transitLegs.length - 1);
-            const lines = transitLegs.map(l => l.displayName || l.routeShortName || l.mode).filter(Boolean);
-            const maxDelay = transitLegs.reduce((acc, l) => {
-              const s = l.scheduledStartTime || l.startTime;
-              const a = l.startTime || s;
-              const d = (s && a) ? Math.round((new Date(a) - new Date(s)) / 60000) : 0;
-              return Math.max(acc, d);
-            }, 0);
+        [fromId, toId] = await Promise.all([resolveStopId(cfg.from), resolveStopId(cfg.to)]);
+      } catch (_) {}
 
-            const transferBadge = transfers === 0
-              ? `<span class="text-emerald-400 font-semibold">Direkt</span>`
-              : `<span class="text-amber-400">${transfers} Umstieg${transfers > 1 ? 'e' : ''}</span>`;
+      const fromParam = fromId || STATION_FALLBACK_COORDS[cfg.from];
+      const toParam = toId || STATION_FALLBACK_COORDS[cfg.to];
+      const res = await fetchWithFallback(
+        `cache_route_${currentRouteKey}`,
+        `https://api.transitous.org/api/v6/plan?fromPlace=${encodeURIComponent(fromParam)}&toPlace=${encodeURIComponent(toParam)}&transitModes=${RAIL_MODES}&detailedTransfers=false`,
+        { timeoutMs: 8000, maxStaleMs: 15 * 60 * 1000 }
+      );
 
-            const delayBadge = maxDelay > 0
-              ? `<span class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 tabular-nums">+${maxDelay}m</span>`
-              : `<span class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">planm.</span>`;
-
-            return `
-              <div class="p-2.5 rounded-xl surface-subtle space-y-1">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-bold tabular-nums text-sm">${dep} → ${arr}</span>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <span class="text-muted tabular-nums">${durMin} min</span>
-                    ${delayBadge}
-                  </div>
-                </div>
-                <div class="flex items-center justify-between gap-2 text-[11px]">
-                  <span class="font-mono text-blue-400 truncate">${escapeHtml(lines.join(' → ') || 'Bahn')}</span>
-                  ${transferBadge}
-                </div>
-              </div>`;
-          }).join('');
-        }
-        setBadge('routeStatus', 'Live', 'ok');
-      } catch (err) {
-        container.innerHTML = `<div class="text-rose-400">Verbindung nicht abrufbar: ${escapeHtml(err.message)}</div>`;
-        setBadge('routeStatus', 'Fehler', 'err');
+      if (!res.ok) {
+        container.innerHTML = `
+          <div class="p-3 rounded-xl surface-subtle text-muted space-y-1.5">
+            <div class="font-semibold text-rose-400">Routing nicht abrufbar (${escapeHtml(res.errorKind)})</div>
+            <div class="flex gap-3">
+              <a href="https://www.bahn.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">bahn.de ↗</a>
+              <a href="https://transitous.org/" target="_blank" rel="noopener" class="text-blue-400 hover:underline">transitous.org ↗</a>
+            </div>
+          </div>`;
+        applyTileStatus('routeStatus', 'routeTimestamp', 'transitous', res);
+        return;
       }
-      setTimestamp('routeTimestamp');
+
+      const itins = (res.data?.itineraries || []).slice(0, 4);
+      if (itins.length === 0) {
+        container.innerHTML = `<div class="text-muted py-4 text-center">Keine Zugverbindung gefunden.</div>`;
+      } else {
+        container.innerHTML = itins.map(it => {
+          const dep = it.startTime ? new Date(it.startTime).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '–';
+          const arr = it.endTime ? new Date(it.endTime).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '–';
+          const durMin = it.duration ? Math.round(it.duration / 60) : '–';
+          const transitLegs = (it.legs || []).filter(l => l.mode && l.mode !== 'WALK');
+          const transfers = Math.max(0, transitLegs.length - 1);
+          const lines = transitLegs.map(l => l.displayName || l.routeShortName || l.mode).filter(Boolean);
+          const maxDelay = transitLegs.reduce((acc, l) => {
+            const s = l.scheduledStartTime || l.startTime;
+            const a = l.startTime || s;
+            const d = (s && a) ? Math.round((new Date(a) - new Date(s)) / 60000) : 0;
+            return Math.max(acc, d);
+          }, 0);
+
+          const transferBadge = transfers === 0
+            ? `<span class="text-emerald-400 font-semibold">Direkt</span>`
+            : `<span class="text-amber-400">${transfers} Umstieg${transfers > 1 ? 'e' : ''}</span>`;
+
+          const delayBadge = maxDelay > 0
+            ? `<span class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 tabular-nums">+${maxDelay}m</span>`
+            : `<span class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">planm.</span>`;
+
+          return `
+            <div class="p-2.5 rounded-xl surface-subtle space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold tabular-nums text-sm">${dep} → ${arr}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-muted tabular-nums">${durMin} min</span>
+                  ${delayBadge}
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="font-mono text-blue-400 truncate">${escapeHtml(lines.join(' → ') || 'Bahn')}</span>
+                ${transferBadge}
+              </div>
+            </div>`;
+        }).join('');
+      }
+      applyTileStatus('routeStatus', 'routeTimestamp', 'transitous', res);
     }
 
     // --- 3. Autobahn ---
@@ -736,33 +907,57 @@
       });
     });
 
-    async function fetchRoadData(road) {
+    async function fetchRoadDataWithFallback(road) {
       if (IS_HTTP_SERVER) {
-        return await fetchWithTimeout(`/api/autobahn?road=${encodeURIComponent(road)}`, 7000);
+        return await fetchWithFallback(`cache_ab_${road}`, `/api/autobahn?road=${encodeURIComponent(road)}`, {
+          timeoutMs: 5000,
+          maxStaleMs: 30 * 60 * 1000
+        });
       }
-      const [warnData, closureData] = await Promise.all([
-        fetchWithTimeout(`https://verkehr.autobahn.de/o/autobahn/${road}/services/warning`, 6000),
-        fetchWithTimeout(`https://verkehr.autobahn.de/o/autobahn/${road}/services/closure`, 6000)
+      const [warnRes, closureRes] = await Promise.all([
+        fetchWithFallback(`cache_ab_w_${road}`, `https://verkehr.autobahn.de/o/autobahn/${road}/services/warning`, {
+          timeoutMs: 5000,
+          maxStaleMs: 30 * 60 * 1000
+        }),
+        fetchWithFallback(`cache_ab_c_${road}`, `https://verkehr.autobahn.de/o/autobahn/${road}/services/closure`, {
+          timeoutMs: 5000,
+          maxStaleMs: 30 * 60 * 1000
+        })
       ]);
+      const ok = warnRes.ok || closureRes.ok;
+      const stale = warnRes.stale || closureRes.stale;
+      const expired = warnRes.expired || closureRes.expired;
+      const fetchedAt = warnRes.fetchedAt || closureRes.fetchedAt || Date.now();
       return {
-        warning: warnData.warning || [],
-        closure: closureData.closure || []
+        ok,
+        stale,
+        expired,
+        errorKind: warnRes.errorKind || closureRes.errorKind,
+        fetchedAt,
+        data: {
+          warning: warnRes.data?.warning || [],
+          closure: closureRes.data?.closure || []
+        }
       };
     }
 
-    let b9Cache = { ts: 0, items: [] };
+    let b9MemCache = { ts: 0, items: [] };
 
-    async function fetchB9Data() {
+    async function fetchB9WithFallback() {
       const now = Date.now();
-      if (b9Cache.items.length > 0 && (now - b9Cache.ts) < 120000) {
-        return b9Cache.items;
+      if (b9MemCache.items.length > 0 && (now - b9MemCache.ts) < 120000) {
+        return { ok: true, stale: false, fetchedAt: b9MemCache.ts, data: b9MemCache.items };
       }
-      const all = await fetchWithTimeout('https://mobilitaetsatlas.de/api/baustellen', 10000);
-      const b9All = (Array.isArray(all) ? all : []).filter(item => {
+      const res = await fetchWithFallback('cache_b9_rlp', 'https://mobilitaetsatlas.de/api/baustellen', {
+        timeoutMs: 10000,
+        maxStaleMs: 30 * 60 * 1000
+      });
+      if (!res.ok) return res;
+      const all = Array.isArray(res.data) ? res.data : [];
+      const b9All = all.filter(item => {
         const s = String(item.strasse || '').toUpperCase().replace(/\s+/g, '');
         return s === 'B9' || s === 'B009' || s === 'B9N';
       });
-      // Fokus auf Korridor Worms (49.65) bis Wörth/Karlsruhe (49.00)
       const corridor = b9All.filter(item => {
         const coords = item.coordinates;
         if (!Array.isArray(coords) || coords.length < 2) return true;
@@ -781,129 +976,152 @@
           description: [item.beschreibung, dateInfo].filter(Boolean)
         };
       });
-      b9Cache = { ts: now, items: mapped };
-      return mapped;
+      if (!res.stale) b9MemCache = { ts: res.fetchedAt, items: mapped };
+      return { ...res, data: mapped };
     }
 
     async function loadAutobahn() {
       setBadge('abStatus', 'Lädt…');
       const container = document.getElementById('abContent');
-      try {
-        let items = [];
-        if (currentRoad === 'B9') {
-          items = (await fetchB9Data()).slice(0, 5);
-        } else {
-          const data = await fetchRoadData(currentRoad);
-          const warnings = (data.warning || []).map(w => ({ ...w, _kind: 'Störung' }));
-          const closures = (data.closure || []).map(c => ({ ...c, _kind: 'Sperrung' }));
-          items = [...closures, ...warnings].slice(0, 5);
-        }
+      const res = currentRoad === 'B9'
+        ? await fetchB9WithFallback()
+        : await fetchRoadDataWithFallback(currentRoad);
 
-        if (items.length === 0) {
-          const label = currentRoad === 'B9' ? 'B9 (Worms ↔ Wörth/KA)' : currentRoad;
-          container.innerHTML = `
-            <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-medium">
-              ✓ Freie Fahrt: Keine akuten Störungen oder Baustellen auf der ${escapeHtml(label)}.
-            </div>`;
-        } else {
-          container.innerHTML = items.map(item => {
-            const isClosure = item._kind === 'Sperrung';
-            const badgeCls = isClosure
-              ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
-              : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
-            const descLines = Array.isArray(item.description)
-              ? item.description.map(d => String(d).trim()).filter(Boolean)
-              : [];
-            const detailPreview = descLines.slice(0, 2).join(' · ');
-            const fullDetails = descLines.join('\n');
-            const hasMore = descLines.length > 2 || detailPreview.length > 85;
-
-            return `
-              <div class="p-2.5 rounded-xl surface-subtle space-y-1">
-                <div class="flex items-center gap-1.5">
-                  <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold border shrink-0 ${badgeCls}">${item._kind}</span>
-                  <span class="font-semibold truncate">${escapeHtml(item.title || item.subtitle || 'Meldung')}</span>
-                </div>
-                ${item.subtitle && item.title !== item.subtitle ? `<div class="text-muted font-medium truncate">${escapeHtml(item.subtitle)}</div>` : ''}
-                ${detailPreview ? `
-                  <div class="text-[11px] text-muted leading-snug">
-                    ${hasMore
-                      ? `<details><summary class="cursor-pointer text-blue-400 hover:underline list-none">Details (Länge/Info) ▾</summary><div class="mt-1 whitespace-pre-line text-muted">${escapeHtml(fullDetails)}</div></details>`
-                      : `<div>${escapeHtml(detailPreview)}</div>`}
-                  </div>` : ''}
-              </div>`;
-          }).join('');
-        }
-        setBadge('abStatus', 'Live', 'ok');
-      } catch (err) {
+      if (!res.ok) {
         container.innerHTML = `
-          <div class="p-3 rounded-xl surface-subtle text-muted space-y-1">
-            <div class="font-semibold text-amber-400">Direktabruf im Browser blockiert</div>
-            <div>Ursache: ${escapeHtml(err.name === 'AbortError' ? 'Timeout' : err.message)}</div>
+          <div class="p-3 rounded-xl surface-subtle text-muted space-y-1.5">
+            <div class="font-semibold text-rose-400">Verkehrs-API nicht erreichbar (${escapeHtml(res.errorKind)})</div>
+            <div class="flex gap-3">
+              <a href="https://verkehr.autobahn.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">autobahn.de ↗</a>
+              <a href="https://mobilitaetsatlas.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">mobilitaetsatlas.de ↗</a>
+            </div>
           </div>`;
-        setBadge('abStatus', 'CORS / Offline', 'warn');
+        applyTileStatus('abStatus', 'abTimestamp', 'autobahn', res);
+        return;
       }
-      setTimestamp('abTimestamp');
+
+      let items = [];
+      if (currentRoad === 'B9') {
+        items = (res.data || []).slice(0, 5);
+      } else {
+        const warnings = (res.data?.warning || []).map(w => ({ ...w, _kind: 'Störung' }));
+        const closures = (res.data?.closure || []).map(c => ({ ...c, _kind: 'Sperrung' }));
+        items = [...closures, ...warnings].slice(0, 5);
+      }
+
+      if (items.length === 0) {
+        const label = currentRoad === 'B9' ? 'B9 (Worms ↔ Wörth/KA)' : currentRoad;
+        container.innerHTML = `
+          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-medium">
+            ✓ Freie Fahrt: Keine akuten Störungen oder Baustellen auf der ${escapeHtml(label)}.
+          </div>`;
+      } else {
+        container.innerHTML = items.map(item => {
+          const isClosure = item._kind === 'Sperrung';
+          const badgeCls = isClosure
+            ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+            : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+          const descLines = Array.isArray(item.description)
+            ? item.description.map(d => String(d).trim()).filter(Boolean)
+            : [];
+          const detailPreview = descLines.slice(0, 2).join(' · ');
+          const fullDetails = descLines.join('\n');
+          const hasMore = descLines.length > 2 || detailPreview.length > 85;
+
+          return `
+            <div class="p-2.5 rounded-xl surface-subtle space-y-1">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold border shrink-0 ${badgeCls}">${item._kind}</span>
+                <span class="font-semibold truncate">${escapeHtml(item.title || item.subtitle || 'Meldung')}</span>
+              </div>
+              ${item.subtitle && item.title !== item.subtitle ? `<div class="text-muted font-medium truncate">${escapeHtml(item.subtitle)}</div>` : ''}
+              ${detailPreview ? `
+                <div class="text-[11px] text-muted leading-snug">
+                  ${hasMore
+                    ? `<details><summary class="cursor-pointer text-blue-400 hover:underline list-none">Details (Länge/Info) ▾</summary><div class="mt-1 whitespace-pre-line text-muted">${escapeHtml(fullDetails)}</div></details>`
+                    : `<div>${escapeHtml(detailPreview)}</div>`}
+                </div>` : ''}
+            </div>`;
+        }).join('');
+      }
+      applyTileStatus('abStatus', 'abTimestamp', 'autobahn', res);
     }
 
     // --- 4. Rheinbrücken-Fokus ---
     async function loadBridges() {
       setBadge('bridgeStatus', 'Lädt…');
       const container = document.getElementById('bridgeContent');
-      try {
-        const [a61, a6, a65] = await Promise.all([
-          fetchRoadData('A61').catch(() => ({ warning: [], closure: [] })),
-          fetchRoadData('A6').catch(() => ({ warning: [], closure: [] })),
-          fetchRoadData('A65').catch(() => ({ warning: [], closure: [] }))
-        ]);
+      const [r61, r6, r65] = await Promise.all([
+        fetchRoadDataWithFallback('A61'),
+        fetchRoadDataWithFallback('A6'),
+        fetchRoadDataWithFallback('A65')
+      ]);
 
-        const matchBridge = (data, keywords) => {
-          const all = [...(data.closure || []), ...(data.warning || [])];
-          return all.filter(item => {
-            const text = `${item.title || ''} ${item.subtitle || ''} ${(item.description || []).join(' ')}`.toLowerCase();
-            return keywords.some(k => text.includes(k));
-          });
-        };
+      const anyOk = r61.ok || r6.ok || r65.ok;
+      const combinedRes = {
+        ok: anyOk,
+        stale: r61.stale || r6.stale || r65.stale,
+        expired: r61.expired || r6.expired || r65.expired,
+        errorKind: r61.errorKind || r6.errorKind || r65.errorKind,
+        fetchedAt: r61.fetchedAt || r6.fetchedAt || r65.fetchedAt
+      };
 
-        const bridges = [
-          {
-            name: 'Rheinbrücke Worms / A61 Frankenthal',
-            hits: matchBridge(a61, ['rheinbrücke', 'worms', 'frankenthal', 'nibelungen'])
-          },
-          {
-            name: 'A6 Rheinbrücke Mannheim / Sandhofen',
-            hits: matchBridge(a6, ['rheinbrücke', 'sandhofen', 'mannheim', 'ludwigshafen', 'theodor-heuss'])
-          },
-          {
-            name: 'Rheinbrücke Maxau (KA / Wörth)',
-            hits: matchBridge(a65, ['rheinbrücke', 'maxau', 'wörth', 'karlsruhe'])
-          }
-        ];
-
+      if (!anyOk) {
         container.innerHTML = `
-          <div class="space-y-1.5">
-            ${bridges.map(b => {
-              const hasHit = b.hits.length > 0;
-              const badge = hasHit
-                ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">${b.hits.length} Meldung</span>`
-                : `<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">Frei</span>`;
-              return `
-                <div class="p-2.5 rounded-xl surface-subtle flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="font-semibold truncate">${b.name}</div>
-                    ${hasHit ? `<div class="text-[11px] text-amber-400 truncate">${escapeHtml(b.hits[0].title || b.hits[0].subtitle || 'Einschränkung')}</div>` : ''}
-                  </div>
-                  ${badge}
-                </div>`;
-            }).join('')}
-          </div>
-        `;
-        setBadge('bridgeStatus', 'Live', 'ok');
-      } catch (err) {
-        container.innerHTML = `<div class="text-rose-400">Brücken-Check fehlgeschlagen: ${escapeHtml(err.message)}</div>`;
-        setBadge('bridgeStatus', 'Fehler', 'err');
+          <div class="p-3 rounded-xl surface-subtle text-muted space-y-1.5">
+            <div class="font-semibold text-rose-400">Brücken-Check nicht erreichbar (${escapeHtml(combinedRes.errorKind)})</div>
+            <div class="flex gap-3">
+              <a href="https://verkehr.rlp.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">RLP ↗</a>
+              <a href="https://verkehrsinfo-bw.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">BW ↗</a>
+            </div>
+          </div>`;
+        applyTileStatus('bridgeStatus', 'bridgeTimestamp', 'bruecken', combinedRes);
+        return;
       }
-      setTimestamp('bridgeTimestamp');
+
+      const matchBridge = (res, keywords) => {
+        if (!res.ok || !res.data) return [];
+        const all = [...(res.data.closure || []), ...(res.data.warning || [])];
+        return all.filter(item => {
+          const text = `${item.title || ''} ${item.subtitle || ''} ${(item.description || []).join(' ')}`.toLowerCase();
+          return keywords.some(k => text.includes(k));
+        });
+      };
+
+      const bridges = [
+        {
+          name: 'Rheinbrücke Worms / A61 Frankenthal',
+          hits: matchBridge(r61, ['rheinbrücke', 'worms', 'frankenthal', 'nibelungen'])
+        },
+        {
+          name: 'A6 Rheinbrücke Mannheim / Sandhofen',
+          hits: matchBridge(r6, ['rheinbrücke', 'sandhofen', 'mannheim', 'ludwigshafen', 'theodor-heuss'])
+        },
+        {
+          name: 'Rheinbrücke Maxau (KA / Wörth)',
+          hits: matchBridge(r65, ['rheinbrücke', 'maxau', 'wörth', 'karlsruhe'])
+        }
+      ];
+
+      container.innerHTML = `
+        <div class="space-y-1.5">
+          ${bridges.map(b => {
+            const hasHit = b.hits.length > 0;
+            const badge = hasHit
+              ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">${b.hits.length} Meldung</span>`
+              : `<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">Frei</span>`;
+            return `
+              <div class="p-2.5 rounded-xl surface-subtle flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-semibold truncate">${b.name}</div>
+                  ${hasHit ? `<div class="text-[11px] text-amber-400 truncate">${escapeHtml(b.hits[0].title || b.hits[0].subtitle || 'Einschränkung')}</div>` : ''}
+                </div>
+                ${badge}
+              </div>`;
+          }).join('')}
+        </div>
+      `;
+      applyTileStatus('bridgeStatus', 'bridgeTimestamp', 'bruecken', combinedRes);
     }
 
     // --- 5. Open-Meteo Wetter ---
@@ -921,36 +1139,41 @@
     async function loadWeather() {
       setBadge('weatherStatus', 'Lädt…');
       const container = document.getElementById('weatherContent');
-      try {
-        const data = await fetchWithTimeout(
-          'https://api.open-meteo.com/v1/forecast?latitude=49.6328,49.0069&longitude=8.3592,8.4037&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_gusts_10m&hourly=precipitation_probability&forecast_days=1&timezone=Europe%2FBerlin',
-          7000
-        );
-        const cities = ['Worms', 'Karlsruhe'];
-        const list = Array.isArray(data) ? data : [data];
-        container.innerHTML = list.map((item, idx) => {
-          const c = item.current || {};
-          const maxProb = item.hourly?.precipitation_probability ? Math.max(...item.hourly.precipitation_probability.slice(0, 12)) : null;
-          const probCls = maxProb >= 60 ? 'text-amber-400 font-semibold' : 'text-muted';
-          return `
-            <div class="p-3 rounded-xl surface-subtle flex items-center justify-between gap-3">
-              <div class="space-y-0.5">
-                <div class="font-bold text-sm">${cities[idx] || 'Ort'}</div>
-                <div class="text-muted">${escapeHtml(wmoText(c.weather_code))} · Wind ${Math.round(c.wind_speed_10m ?? 0)} km/h</div>
-                ${maxProb !== null ? `<div class="${probCls}">Regenrisiko (12h): ${maxProb}%</div>` : ''}
-              </div>
-              <div class="text-right shrink-0">
-                <div class="text-xl font-bold text-sky-400 tabular-nums">${(c.temperature_2m ?? 0).toFixed(1)} °C</div>
-                <div class="text-muted tabular-nums">gefühlt ${(c.apparent_temperature ?? 0).toFixed(1)} °C</div>
-              </div>
-            </div>`;
-        }).join('');
-        setBadge('weatherStatus', 'Live', 'ok');
-      } catch (err) {
-        container.innerHTML = `<div class="text-rose-400">Wetter nicht erreichbar: ${escapeHtml(err.message)}</div>`;
-        setBadge('weatherStatus', 'Fehler', 'err');
+      const res = await fetchWithFallback(
+        'cache_weather_wo_ka',
+        'https://api.open-meteo.com/v1/forecast?latitude=49.6328,49.0069&longitude=8.3592,8.4037&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_gusts_10m&hourly=precipitation_probability&forecast_days=1&timezone=Europe%2FBerlin',
+        { timeoutMs: 6000, maxStaleMs: 30 * 60 * 1000 }
+      );
+      if (!res.ok) {
+        container.innerHTML = `
+          <div class="p-3 rounded-xl surface-subtle text-muted space-y-1.5">
+            <div class="font-semibold text-rose-400">Wetter nicht erreichbar (${escapeHtml(res.errorKind)})</div>
+            <div><a href="https://www.dwd.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Direkt auf dwd.de prüfen ↗</a></div>
+          </div>`;
+        applyTileStatus('weatherStatus', 'weatherTimestamp', 'wetter', res);
+        return;
       }
-      setTimestamp('weatherTimestamp');
+
+      const cities = ['Worms', 'Karlsruhe'];
+      const list = Array.isArray(res.data) ? res.data : [res.data];
+      container.innerHTML = list.map((item, idx) => {
+        const c = item.current || {};
+        const maxProb = item.hourly?.precipitation_probability ? Math.max(...item.hourly.precipitation_probability.slice(0, 12)) : null;
+        const probCls = maxProb >= 60 ? 'text-amber-400 font-semibold' : 'text-muted';
+        return `
+          <div class="p-3 rounded-xl surface-subtle flex items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="font-bold text-sm">${cities[idx] || 'Ort'}</div>
+              <div class="text-muted">${escapeHtml(wmoText(c.weather_code))} · Wind ${Math.round(c.wind_speed_10m ?? 0)} km/h</div>
+              ${maxProb !== null ? `<div class="${probCls}">Regenrisiko (12h): ${maxProb}%</div>` : ''}
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xl font-bold text-sky-400 tabular-nums">${(c.temperature_2m ?? 0).toFixed(1)} °C</div>
+              <div class="text-muted tabular-nums">gefühlt ${(c.apparent_temperature ?? 0).toFixed(1)} °C</div>
+            </div>
+          </div>`;
+      }).join('');
+      applyTileStatus('weatherStatus', 'weatherTimestamp', 'wetter', res);
     }
 
     // --- 6. Open-Meteo Air Quality & Pollenflug ---
@@ -974,43 +1197,44 @@
     async function loadAirQuality() {
       setBadge('airStatus', 'Lädt…');
       const container = document.getElementById('airContent');
-      try {
-        const data = await fetchWithTimeout(
-          'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=49.6328,49.0069&longitude=8.3592,8.4037&current=european_aqi,pm10,pm2_5,nitrogen_dioxide,uv_index,alder_pollen,birch_pollen,grass_pollen,ragweed_pollen&timezone=Europe%2FBerlin',
-          7000
-        );
-        const cities = ['Worms', 'Karlsruhe'];
-        const list = Array.isArray(data) ? data : [data];
-        container.innerHTML = list.map((item, idx) => {
-          const c = item.current || {};
-          const [label, badgeCls] = aqiLabel(c.european_aqi ?? 0);
-          return `
-            <div class="p-3 rounded-xl surface-subtle space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-sm">${cities[idx] || 'Ort'}</span>
-                <span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${badgeCls} tabular-nums">AQI ${c.european_aqi ?? '–'} · ${label}</span>
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] text-muted tabular-nums">
-                <div>PM2.5: <strong style="color: var(--text-main);">${c.pm2_5 ?? '–'}</strong></div>
-                <div>PM10: <strong style="color: var(--text-main);">${c.pm10 ?? '–'}</strong></div>
-                <div>NO₂: <strong style="color: var(--text-main);">${c.nitrogen_dioxide ?? '–'}</strong></div>
-                <div>UV: <strong style="color: var(--text-main);">${c.uv_index ?? '–'}</strong></div>
-              </div>
-              <div class="pt-1 border-t border-theme flex flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-muted tabular-nums">
-                <span class="font-medium">Pollen:</span>
-                ${pollenPill('Erle', c.alder_pollen)}
-                ${pollenPill('Birke', c.birch_pollen)}
-                ${pollenPill('Gräser', c.grass_pollen)}
-                ${pollenPill('Ambrosia', c.ragweed_pollen)}
-              </div>
-            </div>`;
-        }).join('');
-        setBadge('airStatus', 'Live', 'ok');
-      } catch (err) {
-        container.innerHTML = `<div class="text-rose-400">Luftdaten nicht erreichbar: ${escapeHtml(err.message)}</div>`;
-        setBadge('airStatus', 'Fehler', 'err');
+      const res = await fetchWithFallback(
+        'cache_air_wo_ka',
+        'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=49.6328,49.0069&longitude=8.3592,8.4037&current=european_aqi,pm10,pm2_5,nitrogen_dioxide,uv_index,alder_pollen,birch_pollen,grass_pollen,ragweed_pollen&timezone=Europe%2FBerlin',
+        { timeoutMs: 6000, maxStaleMs: 60 * 60 * 1000 }
+      );
+      if (!res.ok) {
+        container.innerHTML = `<div class="p-3 rounded-xl surface-subtle text-rose-400">Luftdaten nicht erreichbar (${escapeHtml(res.errorKind)})</div>`;
+        applyTileStatus('airStatus', 'airTimestamp', 'luft', res);
+        return;
       }
-      setTimestamp('airTimestamp');
+
+      const cities = ['Worms', 'Karlsruhe'];
+      const list = Array.isArray(res.data) ? res.data : [res.data];
+      container.innerHTML = list.map((item, idx) => {
+        const c = item.current || {};
+        const [label, badgeCls] = aqiLabel(c.european_aqi ?? 0);
+        return `
+          <div class="p-3 rounded-xl surface-subtle space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm">${cities[idx] || 'Ort'}</span>
+              <span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${badgeCls} tabular-nums">AQI ${c.european_aqi ?? '–'} · ${label}</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] text-muted tabular-nums">
+              <div>PM2.5: <strong style="color: var(--text-main);">${c.pm2_5 ?? '–'}</strong></div>
+              <div>PM10: <strong style="color: var(--text-main);">${c.pm10 ?? '–'}</strong></div>
+              <div>NO₂: <strong style="color: var(--text-main);">${c.nitrogen_dioxide ?? '–'}</strong></div>
+              <div>UV: <strong style="color: var(--text-main);">${c.uv_index ?? '–'}</strong></div>
+            </div>
+            <div class="pt-1 border-t border-theme flex flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-muted tabular-nums">
+              <span class="font-medium">Pollen:</span>
+              ${pollenPill('Erle', c.alder_pollen)}
+              ${pollenPill('Birke', c.birch_pollen)}
+              ${pollenPill('Gräser', c.grass_pollen)}
+              ${pollenPill('Ambrosia', c.ragweed_pollen)}
+            </div>
+          </div>`;
+      }).join('');
+      applyTileStatus('airStatus', 'airTimestamp', 'luft', res);
     }
 
     // --- 7. Pegelonline (Rhein) ---
@@ -1024,36 +1248,55 @@
     async function loadPegel() {
       setBadge('pegelStatus', 'Lädt…');
       const container = document.getElementById('pegelContent');
-      try {
-        const stations = [
-          { name: 'Rhein · Worms', slug: 'WORMS' },
-          { name: 'Rhein · Maxau (KA)', slug: 'MAXAU' }
-        ];
-        const results = await Promise.all(
-          stations.map(async s => {
-            const m = await fetchWithTimeout(`https://pegelonline.wsv.de/webservices/rest-api/v2/stations/${s.slug}/W/currentmeasurement.json`, 7000);
-            return { ...s, m };
-          })
-        );
-        container.innerHTML = results.map(r => {
-          const val = r.m.value ?? '–';
-          const trend = trendLabel(r.m.trend);
-          const time = r.m.timestamp ? new Date(r.m.timestamp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
-          return `
-            <div class="p-3 rounded-xl surface-subtle flex items-center justify-between gap-2">
-              <div>
-                <div class="font-bold text-sm">${r.name}</div>
-                <div class="text-muted">${trend} ${time ? `· ${time}` : ''}</div>
-              </div>
-              <div class="text-xl font-bold text-cyan-400 tabular-nums">${val} <span class="text-xs font-normal text-muted">cm</span></div>
-            </div>`;
-        }).join('');
-        setBadge('pegelStatus', 'Live', 'ok');
-      } catch (err) {
-        container.innerHTML = `<div class="text-rose-400">Pegelonline nicht erreichbar: ${escapeHtml(err.message)}</div>`;
-        setBadge('pegelStatus', 'Fehler', 'err');
+      const stations = [
+        { name: 'Rhein · Worms', slug: 'WORMS' },
+        { name: 'Rhein · Maxau (KA)', slug: 'MAXAU' }
+      ];
+      const results = await Promise.all(
+        stations.map(async s => {
+          const r = await fetchWithFallback(
+            `cache_pegel_${s.slug}`,
+            `https://pegelonline.wsv.de/webservices/rest-api/v2/stations/${s.slug}/W/currentmeasurement.json`,
+            { timeoutMs: 5000, maxStaleMs: 60 * 60 * 1000 }
+          );
+          return { ...s, res: r };
+        })
+      );
+
+      const anyOk = results.some(x => x.res.ok);
+      const combinedRes = {
+        ok: anyOk,
+        stale: results.some(x => x.res.stale),
+        expired: results.some(x => x.res.expired),
+        errorKind: results.find(x => !x.res.ok || x.res.errorKind)?.res.errorKind,
+        fetchedAt: results.find(x => x.res.fetchedAt)?.res.fetchedAt
+      };
+
+      if (!anyOk) {
+        container.innerHTML = `
+          <div class="p-3 rounded-xl surface-subtle text-muted space-y-1.5">
+            <div class="font-semibold text-rose-400">Pegelonline nicht erreichbar (${escapeHtml(combinedRes.errorKind)})</div>
+            <div><a href="https://www.pegelonline.wsv.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Direkt auf pegelonline.wsv.de prüfen ↗</a></div>
+          </div>`;
+        applyTileStatus('pegelStatus', 'pegelTimestamp', 'pegel', combinedRes);
+        return;
       }
-      setTimestamp('pegelTimestamp');
+
+      container.innerHTML = results.map(r => {
+        const m = r.res.data || {};
+        const val = m.value ?? '–';
+        const trend = trendLabel(m.trend);
+        const time = m.timestamp ? new Date(m.timestamp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+        return `
+          <div class="p-3 rounded-xl surface-subtle flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm">${r.name}</div>
+              <div class="text-muted">${trend} ${time ? `· ${time}` : ''}</div>
+            </div>
+            <div class="text-xl font-bold text-cyan-400 tabular-nums">${val} <span class="text-xs font-normal text-muted">cm</span></div>
+          </div>`;
+      }).join('');
+      applyTileStatus('pegelStatus', 'pegelTimestamp', 'pegel', combinedRes);
     }
 
 
