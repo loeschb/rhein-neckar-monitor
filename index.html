@@ -140,7 +140,7 @@
         </h2>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
 
         <!-- Card 1: Deutsche Bahn Abfahrten -->
         <article id="tile-bahn" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-blue-500">
@@ -214,14 +214,56 @@
           </div>
         </article>
 
-        <!-- Card 3: Autobahn & B9 -->
+        <!-- Card 3: Auto-Fahrzeit (Google Maps Routes API v2 + Deeplinks) -->
+        <article id="tile-auto" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-teal-500">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start gap-2.5">
+              <span class="text-lg leading-none mt-0.5">🚗</span>
+              <div>
+                <h3 class="text-sm font-bold">Auto · Fahrzeit</h3>
+                <p class="text-xs text-muted">Worms ↔ KA-Knielingen</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="gmapsKeyToggleBtn" type="button" title="Google Maps API-Key konfigurieren"
+                class="text-xs px-2 py-0.5 rounded-md surface-subtle hover:opacity-80 cursor-pointer">🔑</button>
+              <span id="autoStatus" class="text-xs px-2 py-0.5 rounded-full border">Lädt…</span>
+              <button onclick="loadAutoRoute()" title="Fahrzeit aktualisieren" class="text-xs px-2 py-0.5 rounded-md surface-subtle hover:opacity-80 cursor-pointer">↻</button>
+            </div>
+          </div>
+
+          <div id="gmapsKeyBox" class="hidden p-2.5 rounded-xl surface-subtle space-y-2 border border-teal-500/30">
+            <label class="block text-[11px] text-muted">Google Maps Routes API v2 Key (nur lokal im Browser gespeichert):</label>
+            <div class="flex gap-1.5">
+              <input id="gmapsApiKeyInput" type="password" placeholder="AIza..."
+                class="flex-1 min-w-0 text-xs px-2 py-1 rounded-lg surface-card border border-theme focus:outline-none" />
+              <button id="saveGmapsKeyBtn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-teal-500 text-slate-950 font-semibold cursor-pointer">OK</button>
+            </div>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto">
+            <button data-autoroute="wo-kn" class="auto-tab text-xs px-2.5 py-1 rounded-lg font-semibold cursor-pointer whitespace-nowrap bg-teal-600 text-white shadow-sm">Worms → Knielingen</button>
+            <button data-autoroute="kn-wo" class="auto-tab text-xs px-2.5 py-1 rounded-lg font-medium cursor-pointer whitespace-nowrap surface-subtle text-muted">Knielingen → Worms</button>
+          </div>
+
+          <div id="autoContent" class="text-xs space-y-2 flex-1">
+            <div class="text-muted py-4 text-center">Lade Fahrzeit…</div>
+          </div>
+
+          <div class="pt-2.5 border-t border-theme flex items-center justify-between text-xs text-muted">
+            <span id="autoTimestamp">Stand: –</span>
+            <a href="https://maps.google.com" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Google Maps ↗</a>
+          </div>
+        </article>
+
+        <!-- Card 4: Autobahn & B9 -->
         <article id="tile-autobahn" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-amber-500">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-start gap-2.5">
               <span class="text-lg leading-none mt-0.5">🛣️</span>
               <div>
                 <h3 class="text-sm font-bold">Autobahn &amp; B9 · Staus</h3>
-                <p class="text-xs text-muted">autobahn.de &amp; Mobilitätsatlas</p>
+                <p class="text-xs text-muted">Korridor Worms ↔ Knielingen</p>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -497,12 +539,12 @@
     const MODULES = [
       { id: 'bahn', label: 'Bahn', enabled: true },
       { id: 'transitous', label: 'Pendelrouten', enabled: true },
+      { id: 'auto', label: 'Auto-Fahrzeit', enabled: true },
       { id: 'autobahn', label: 'Autobahn & B9', enabled: true },
       { id: 'bruecken', label: 'Rheinbrücken', enabled: true },
       { id: 'wetter', label: 'Wetter', enabled: true },
       { id: 'luft', label: 'Luft & Pollen', enabled: true },
-      { id: 'pegel', label: 'Pegel', enabled: true },
-      { id: 'sprit', label: 'Spritpreise', enabled: false }
+      { id: 'pegel', label: 'Pegel', enabled: true }
     ];
 
     const subEl = document.getElementById('header-subtitle');
@@ -599,11 +641,11 @@
       }
     }
 
-    async function fetchWithFallback(cacheKey, url, { timeoutMs = 6000, maxStaleMs = 15 * 60 * 1000 } = {}) {
+    async function fetchWithFallback(cacheKey, url, { timeoutMs = 6000, maxStaleMs = 15 * 60 * 1000, fetchOptions = {} } = {}) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+        const res = await fetch(url, { ...fetchOptions, signal: controller.signal, cache: 'no-store' });
         clearTimeout(timer);
         if (!res.ok) {
           throw Object.assign(new Error(`HTTP ${res.status}`), { kind: res.status === 429 ? 'RATE_LIMIT' : 'HTTP_ERROR' });
@@ -915,7 +957,163 @@
       applyTileStatus('routeStatus', 'routeTimestamp', 'transitous', res);
     }
 
-    // --- 3. Autobahn ---
+    // --- 3. Auto-Fahrzeit (Google Maps Routes API v2 + Deeplinks) ---
+    let currentAutoRouteKey = 'wo-kn';
+    const GMAPS_KEY_STORAGE = 'rn_monitor_gmaps_key';
+    const AUTO_ROUTES = {
+      'wo-kn': {
+        label: 'Worms → KA-Knielingen',
+        origin: { lat: 49.6328, lng: 8.3592, text: 'Worms' },
+        destination: { lat: 49.0267, lng: 8.3412, text: 'Karlsruhe-Knielingen' }
+      },
+      'kn-wo': {
+        label: 'KA-Knielingen → Worms',
+        origin: { lat: 49.0267, lng: 8.3412, text: 'Karlsruhe-Knielingen' },
+        destination: { lat: 49.6328, lng: 8.3592, text: 'Worms' }
+      }
+    };
+
+    document.querySelectorAll('.auto-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentAutoRouteKey = btn.dataset.autoroute;
+        document.querySelectorAll('.auto-tab').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'auto-tab text-xs px-2.5 py-1 rounded-lg font-semibold cursor-pointer whitespace-nowrap bg-teal-600 text-white shadow-sm'
+            : 'auto-tab text-xs px-2.5 py-1 rounded-lg font-medium cursor-pointer whitespace-nowrap surface-subtle text-muted';
+        });
+        loadAutoRoute();
+      });
+    });
+
+    document.getElementById('gmapsKeyToggleBtn').addEventListener('click', () => {
+      const box = document.getElementById('gmapsKeyBox');
+      box.classList.toggle('hidden');
+      const existing = localStorage.getItem(GMAPS_KEY_STORAGE) || '';
+      if (existing) document.getElementById('gmapsApiKeyInput').value = existing;
+    });
+
+    document.getElementById('saveGmapsKeyBtn').addEventListener('click', () => {
+      const val = document.getElementById('gmapsApiKeyInput').value.trim();
+      if (val) {
+        localStorage.setItem(GMAPS_KEY_STORAGE, val);
+      } else {
+        localStorage.removeItem(GMAPS_KEY_STORAGE);
+      }
+      document.getElementById('gmapsKeyBox').classList.add('hidden');
+      loadAutoRoute();
+    });
+
+    function buildMapsDeeplink(cfg) {
+      return `https://www.google.com/maps/dir/?api=1&origin=${cfg.origin.lat},${cfg.origin.lng}&destination=${cfg.destination.lat},${cfg.destination.lng}&travelmode=driving`;
+    }
+
+    async function loadAutoRoute() {
+      const cfg = AUTO_ROUTES[currentAutoRouteKey];
+      const container = document.getElementById('autoContent');
+      const apiKey = localStorage.getItem(GMAPS_KEY_STORAGE) || '';
+      const deeplinkWoKn = buildMapsDeeplink(AUTO_ROUTES['wo-kn']);
+      const deeplinkKnWo = buildMapsDeeplink(AUTO_ROUTES['kn-wo']);
+
+      if (!apiKey) {
+        setBadge('autoStatus', 'Deeplink', 'ok');
+        updateHealth('auto', { ok: true, stale: false, fetchedAt: Date.now() });
+        document.getElementById('autoTimestamp').textContent = 'Bereit · Google Maps Deeplink';
+        container.innerHTML = `
+          <div class="p-2.5 rounded-xl surface-subtle space-y-2">
+            <div class="text-muted text-[11px] leading-relaxed">
+              Ohne Google-API-Key öffnen die Buttons direkt die Live-Verkehrslage in Google Maps (inkl. Alternativrouten B9/A65 vs. A61/A6/A5):
+            </div>
+            <div class="grid grid-cols-1 gap-1.5">
+              <a href="${deeplinkWoKn}" target="_blank" rel="noopener"
+                 class="px-2.5 py-1.5 rounded-lg bg-teal-500/15 border border-teal-500/30 text-teal-400 font-semibold flex items-center justify-between hover:opacity-85">
+                <span>🚗 Worms → Knielingen</span><span>Maps ↗</span>
+              </a>
+              <a href="${deeplinkKnWo}" target="_blank" rel="noopener"
+                 class="px-2.5 py-1.5 rounded-lg surface-card border border-theme font-medium flex items-center justify-between hover:opacity-85">
+                <span>🚗 Knielingen → Worms</span><span>Maps ↗</span>
+              </a>
+            </div>
+            <div class="text-[11px] text-muted">Optional: Über <strong>🔑</strong> eigenen Routes-API-v2-Key für Inline-Fahrzeiten hinterlegen.</div>
+          </div>`;
+        return;
+      }
+
+      setBadge('autoStatus', 'Lädt…');
+      const res = await fetchWithFallback(
+        `cache_gmaps_${currentAutoRouteKey}`,
+        'https://routes.googleapis.com/directions/v2:computeRoutes',
+        {
+          timeoutMs: 7000,
+          maxStaleMs: 15 * 60 * 1000,
+          fetchOptions: {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Goog-Api-Key': apiKey,
+              'X-Goog-FieldMask': 'routes.duration,routes.staticDuration,routes.distanceMeters,routes.description,routes.routeLabels'
+            },
+            body: JSON.stringify({
+              origin: { location: { latLng: { latitude: cfg.origin.lat, longitude: cfg.origin.lng } } },
+              destination: { location: { latLng: { latitude: cfg.destination.lat, longitude: cfg.destination.lng } } },
+              travelMode: 'DRIVE',
+              routingPreference: 'TRAFFIC_AWARE',
+              computeAlternativeRoutes: true,
+              languageCode: 'de-DE',
+              units: 'METRIC'
+            })
+          }
+        }
+      );
+
+      if (!res.ok) {
+        container.innerHTML = `
+          <div class="p-2.5 rounded-xl surface-subtle space-y-2">
+            <div class="font-semibold text-rose-400">Routes API Fehler (${escapeHtml(res.errorKind)})</div>
+            <a href="${buildMapsDeeplink(cfg)}" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-1 text-blue-400 hover:underline">Direkt in Google Maps öffnen ↗</a>
+          </div>`;
+        applyTileStatus('autoStatus', 'autoTimestamp', 'auto', res);
+        return;
+      }
+
+      const routes = (res.data?.routes || []).slice(0, 3);
+      if (routes.length === 0) {
+        container.innerHTML = `<div class="text-muted py-3 text-center">Keine Autoroute gefunden.</div>`;
+      } else {
+        container.innerHTML = routes.map((r, idx) => {
+          const durSec = parseInt(String(r.duration || '0s').replace('s', ''), 10) || 0;
+          const statSec = parseInt(String(r.staticDuration || r.duration || '0s').replace('s', ''), 10) || durSec;
+          const durMin = Math.round(durSec / 60);
+          const delayMin = Math.max(0, Math.round((durSec - statSec) / 60));
+          const km = r.distanceMeters ? (r.distanceMeters / 1000).toFixed(0) : '–';
+          const desc = escapeHtml(r.description || (idx === 0 ? 'Schnellste Route' : `Alternative ${idx}`));
+          const delayBadge = delayMin >= 8
+            ? `<span class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">+${delayMin}m Stau</span>`
+            : delayMin >= 2
+              ? `<span class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">+${delayMin}m</span>`
+              : `<span class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">frei</span>`;
+          return `
+            <div class="p-2.5 rounded-xl surface-subtle space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sm tabular-nums">${durMin} min <span class="text-xs font-normal text-muted">(${km} km)</span></span>
+                ${delayBadge}
+              </div>
+              <div class="flex items-center justify-between gap-2 text-[11px] text-muted">
+                <span class="truncate">via ${desc}</span>
+                <a href="${buildMapsDeeplink(cfg)}" target="_blank" rel="noopener" class="text-blue-400 hover:underline shrink-0">Maps ↗</a>
+              </div>
+            </div>`;
+        }).join('');
+      }
+      applyTileStatus('autoStatus', 'autoTimestamp', 'auto', res);
+    }
+
+    // --- 4. Autobahn & B9 (Promise.allSettled + BBOX + OSM Links) ---
+    const CORRIDOR_BBOX = { minLat: 48.95, maxLat: 49.70, minLon: 8.05, maxLon: 8.55 };
+    const REGIONAL_ROADS = ['A61', 'A65', 'A6', 'A5', 'B9'];
+    let regionalRoadsCache = { ts: 0, promise: null, byRoad: {} };
+
     document.querySelectorAll('.ab-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         currentRoad = btn.dataset.road;
@@ -929,13 +1127,66 @@
       });
     });
 
+    function extractLatLon(item) {
+      if (item?.coordinate && item.coordinate.lat != null && item.coordinate.long != null) {
+        const lat = Number(item.coordinate.lat);
+        const lon = Number(item.coordinate.long);
+        if (Number.isFinite(lat) && Number.isFinite(lon)) return { lat, lon };
+      }
+      if (Array.isArray(item?.coordinates) && item.coordinates.length >= 2) {
+        const lon = Number(item.coordinates[0]);
+        const lat = Number(item.coordinates[1]);
+        if (Number.isFinite(lat) && Number.isFinite(lon)) return { lat, lon };
+      }
+      return null;
+    }
+
+    function inCorridorBbox(item) {
+      const pt = extractLatLon(item);
+      if (!pt) return true;
+      return pt.lat >= CORRIDOR_BBOX.minLat && pt.lat <= CORRIDOR_BBOX.maxLat &&
+             pt.lon >= CORRIDOR_BBOX.minLon && pt.lon <= CORRIDOR_BBOX.maxLon;
+    }
+
     async function fetchRoadDataWithFallback(road) {
+      if (road === 'B9') {
+        const res = await fetchWithFallback('cache_b9_rlp', 'https://mobilitaetsatlas.de/api/baustellen', {
+          timeoutMs: 10000,
+          maxStaleMs: 30 * 60 * 1000
+        });
+        if (!res.ok) return res;
+        const all = Array.isArray(res.data) ? res.data : [];
+        const b9Corridor = all.filter(item => {
+          const s = String(item.strasse || '').toUpperCase().replace(/\s+/g, '');
+          return (s === 'B9' || s === 'B009' || s === 'B9N') && inCorridorBbox(item);
+        });
+        const items = b9Corridor.map(item => {
+          const isVollsperrung = String(item.artDerArbeiten || '').toLowerCase().includes('vollsperrung');
+          const dateInfo = (item.von || item.bis)
+            ? `Zeitraum: ${item.von ? new Date(item.von).toLocaleDateString('de-DE') : '–'} bis ${item.bis ? new Date(item.bis).toLocaleDateString('de-DE') : '–'}`
+            : '';
+          return {
+            _kind: isVollsperrung ? 'Sperrung' : 'Baustelle',
+            title: `B9 · ${item.artDerArbeiten || 'Verkehrsmeldung'}`,
+            subtitle: item.beschreibung || '',
+            description: [item.beschreibung, dateInfo].filter(Boolean),
+            _coords: extractLatLon(item)
+          };
+        });
+        return { ...res, data: { items } };
+      }
+
       if (IS_HTTP_SERVER) {
-        return await fetchWithFallback(`cache_ab_${road}`, `/api/autobahn?road=${encodeURIComponent(road)}`, {
+        const res = await fetchWithFallback(`cache_ab_${road}`, `/api/autobahn?road=${encodeURIComponent(road)}`, {
           timeoutMs: 5000,
           maxStaleMs: 30 * 60 * 1000
         });
+        if (!res.ok) return res;
+        const closures = (res.data?.closure || []).filter(inCorridorBbox).map(c => ({ ...c, _kind: 'Sperrung', _coords: extractLatLon(c) }));
+        const warnings = (res.data?.warning || []).filter(inCorridorBbox).map(w => ({ ...w, _kind: 'Störung', _coords: extractLatLon(w) }));
+        return { ...res, data: { items: [...closures, ...warnings] } };
       }
+
       const [warnRes, closureRes] = await Promise.all([
         fetchWithFallback(`cache_ab_w_${road}`, `https://verkehr.autobahn.de/o/autobahn/${road}/services/warning`, {
           timeoutMs: 5000,
@@ -950,69 +1201,49 @@
       const stale = warnRes.stale || closureRes.stale;
       const expired = warnRes.expired || closureRes.expired;
       const fetchedAt = warnRes.fetchedAt || closureRes.fetchedAt || Date.now();
+      const closures = (closureRes.data?.closure || []).filter(inCorridorBbox).map(c => ({ ...c, _kind: 'Sperrung', _coords: extractLatLon(c) }));
+      const warnings = (warnRes.data?.warning || []).filter(inCorridorBbox).map(w => ({ ...w, _kind: 'Störung', _coords: extractLatLon(w) }));
       return {
         ok,
         stale,
         expired,
         errorKind: warnRes.errorKind || closureRes.errorKind,
         fetchedAt,
-        data: {
-          warning: warnRes.data?.warning || [],
-          closure: closureRes.data?.closure || []
-        }
+        data: { items: [...closures, ...warnings] }
       };
     }
 
-    let b9MemCache = { ts: 0, items: [] };
-
-    async function fetchB9WithFallback() {
+    async function fetchAllRegionalRoads(force = false) {
       const now = Date.now();
-      if (b9MemCache.items.length > 0 && (now - b9MemCache.ts) < 120000) {
-        return { ok: true, stale: false, fetchedAt: b9MemCache.ts, data: b9MemCache.items };
+      if (!force && regionalRoadsCache.promise && (now - regionalRoadsCache.ts) < 45000) {
+        return regionalRoadsCache.promise;
       }
-      const res = await fetchWithFallback('cache_b9_rlp', 'https://mobilitaetsatlas.de/api/baustellen', {
-        timeoutMs: 10000,
-        maxStaleMs: 30 * 60 * 1000
-      });
-      if (!res.ok) return res;
-      const all = Array.isArray(res.data) ? res.data : [];
-      const b9All = all.filter(item => {
-        const s = String(item.strasse || '').toUpperCase().replace(/\s+/g, '');
-        return s === 'B9' || s === 'B009' || s === 'B9N';
-      });
-      const corridor = b9All.filter(item => {
-        const coords = item.coordinates;
-        if (!Array.isArray(coords) || coords.length < 2) return true;
-        const lat = Number(coords[1]);
-        return lat >= 48.90 && lat <= 49.80;
-      });
-      const mapped = corridor.map(item => {
-        const isVollsperrung = String(item.artDerArbeiten || '').toLowerCase().includes('vollsperrung');
-        const dateInfo = (item.von || item.bis)
-          ? `Zeitraum: ${item.von ? new Date(item.von).toLocaleDateString('de-DE') : '–'} bis ${item.bis ? new Date(item.bis).toLocaleDateString('de-DE') : '–'}`
-          : '';
-        return {
-          _kind: isVollsperrung ? 'Sperrung' : 'Baustelle',
-          title: `B9 · ${item.artDerArbeiten || 'Verkehrsmeldung'}`,
-          subtitle: item.beschreibung || '',
-          description: [item.beschreibung, dateInfo].filter(Boolean)
-        };
-      });
-      if (!res.stale) b9MemCache = { ts: res.fetchedAt, items: mapped };
-      return { ...res, data: mapped };
+      const p = (async () => {
+        const settled = await Promise.allSettled(REGIONAL_ROADS.map(r => fetchRoadDataWithFallback(r)));
+        const byRoad = {};
+        REGIONAL_ROADS.forEach((road, idx) => {
+          const s = settled[idx];
+          byRoad[road] = s.status === 'fulfilled'
+            ? s.value
+            : { ok: false, stale: false, errorKind: 'UNKNOWN', data: { items: [] }, fetchedAt: null };
+        });
+        regionalRoadsCache = { ts: Date.now(), promise: p, byRoad };
+        return byRoad;
+      })();
+      regionalRoadsCache = { ts: now, promise: p, byRoad: regionalRoadsCache.byRoad };
+      return p;
     }
 
-    async function loadAutobahn() {
+    async function loadAutobahn(force = false) {
       setBadge('abStatus', 'Lädt…');
       const container = document.getElementById('abContent');
-      const res = currentRoad === 'B9'
-        ? await fetchB9WithFallback()
-        : await fetchRoadDataWithFallback(currentRoad);
+      const byRoad = await fetchAllRegionalRoads(force);
+      const res = byRoad[currentRoad];
 
-      if (!res.ok) {
+      if (!res || !res.ok) {
         container.innerHTML = `
           <div class="p-3 rounded-xl surface-subtle text-muted space-y-1.5">
-            <div class="font-semibold text-rose-400">Verkehrs-API nicht erreichbar (${escapeHtml(res.errorKind)})</div>
+            <div class="font-semibold text-rose-400">Verkehrs-API nicht erreichbar (${escapeHtml(res?.errorKind || 'UNKNOWN')})</div>
             <div class="flex gap-3">
               <a href="https://verkehr.autobahn.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">autobahn.de ↗</a>
               <a href="https://mobilitaetsatlas.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">mobilitaetsatlas.de ↗</a>
@@ -1022,20 +1253,12 @@
         return;
       }
 
-      let items = [];
-      if (currentRoad === 'B9') {
-        items = (res.data || []).slice(0, 5);
-      } else {
-        const warnings = (res.data?.warning || []).map(w => ({ ...w, _kind: 'Störung' }));
-        const closures = (res.data?.closure || []).map(c => ({ ...c, _kind: 'Sperrung' }));
-        items = [...closures, ...warnings].slice(0, 5);
-      }
-
+      const items = (res.data?.items || []).slice(0, 5);
       if (items.length === 0) {
-        const label = currentRoad === 'B9' ? 'B9 (Worms ↔ Wörth/KA)' : currentRoad;
+        const label = currentRoad === 'B9' ? 'B9 (Korridor)' : `${currentRoad} (Korridor)`;
         container.innerHTML = `
           <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-medium">
-            ✓ Freie Fahrt: Keine akuten Störungen oder Baustellen auf der ${escapeHtml(label)}.
+            ✓ Freie Fahrt: Keine Störungen/Baustellen auf der ${escapeHtml(label)}.
           </div>`;
       } else {
         container.innerHTML = items.map(item => {
@@ -1049,12 +1272,18 @@
           const detailPreview = descLines.slice(0, 2).join(' · ');
           const fullDetails = descLines.join('\n');
           const hasMore = descLines.length > 2 || detailPreview.length > 85;
+          const osmLink = item._coords
+            ? `<a href="https://www.openstreetmap.org/?mlat=${item._coords.lat}&mlon=${item._coords.lon}#map=13/${item._coords.lat}/${item._coords.lon}" target="_blank" rel="noopener" class="text-blue-400 hover:underline shrink-0">🗺️ Karte ↗</a>`
+            : '';
 
           return `
             <div class="p-2.5 rounded-xl surface-subtle space-y-1">
-              <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold border shrink-0 ${badgeCls}">${item._kind}</span>
-                <span class="font-semibold truncate">${escapeHtml(item.title || item.subtitle || 'Meldung')}</span>
+              <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold border shrink-0 ${badgeCls}">${item._kind}</span>
+                  <span class="font-semibold truncate">${escapeHtml(item.title || item.subtitle || 'Meldung')}</span>
+                </div>
+                ${osmLink}
               </div>
               ${item.subtitle && item.title !== item.subtitle ? `<div class="text-muted font-medium truncate">${escapeHtml(item.subtitle)}</div>` : ''}
               ${detailPreview ? `
@@ -1069,29 +1298,28 @@
       applyTileStatus('abStatus', 'abTimestamp', 'autobahn', res);
     }
 
-    // --- 4. Rheinbrücken-Fokus ---
+    // --- 5. Rheinbrücken-Fokus (abgeleitet aus regionalen Verkehrsdaten) ---
     async function loadBridges() {
       setBadge('bridgeStatus', 'Lädt…');
       const container = document.getElementById('bridgeContent');
-      const [r61, r6, r65] = await Promise.all([
-        fetchRoadDataWithFallback('A61'),
-        fetchRoadDataWithFallback('A6'),
-        fetchRoadDataWithFallback('A65')
-      ]);
+      const byRoad = await fetchAllRegionalRoads(false);
+      const r61 = byRoad['A61'];
+      const r6 = byRoad['A6'];
+      const r65 = byRoad['A65'];
 
-      const anyOk = r61.ok || r6.ok || r65.ok;
+      const anyOk = r61?.ok || r6?.ok || r65?.ok;
       const combinedRes = {
-        ok: anyOk,
-        stale: r61.stale || r6.stale || r65.stale,
-        expired: r61.expired || r6.expired || r65.expired,
-        errorKind: r61.errorKind || r6.errorKind || r65.errorKind,
-        fetchedAt: r61.fetchedAt || r6.fetchedAt || r65.fetchedAt
+        ok: Boolean(anyOk),
+        stale: Boolean(r61?.stale || r6?.stale || r65?.stale),
+        expired: Boolean(r61?.expired || r6?.expired || r65?.expired),
+        errorKind: r61?.errorKind || r6?.errorKind || r65?.errorKind,
+        fetchedAt: r61?.fetchedAt || r6?.fetchedAt || r65?.fetchedAt
       };
 
       if (!anyOk) {
         container.innerHTML = `
           <div class="p-3 rounded-xl surface-subtle text-muted space-y-1.5">
-            <div class="font-semibold text-rose-400">Brücken-Check nicht erreichbar (${escapeHtml(combinedRes.errorKind)})</div>
+            <div class="font-semibold text-rose-400">Brücken-Check nicht erreichbar (${escapeHtml(combinedRes.errorKind || 'UNKNOWN')})</div>
             <div class="flex gap-3">
               <a href="https://verkehr.rlp.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">RLP ↗</a>
               <a href="https://verkehrsinfo-bw.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">BW ↗</a>
@@ -1102,9 +1330,8 @@
       }
 
       const matchBridge = (res, keywords) => {
-        if (!res.ok || !res.data) return [];
-        const all = [...(res.data.closure || []), ...(res.data.warning || [])];
-        return all.filter(item => {
+        if (!res?.ok || !res.data?.items) return [];
+        return res.data.items.filter(item => {
           const text = `${item.title || ''} ${item.subtitle || ''} ${(item.description || []).join(' ')}`.toLowerCase();
           return keywords.some(k => text.includes(k));
         });
@@ -1241,11 +1468,11 @@
               <span class="font-bold text-sm">${cities[idx] || 'Ort'}</span>
               <span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${badgeCls} tabular-nums">AQI ${c.european_aqi ?? '–'} · ${label}</span>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] text-muted tabular-nums">
-              <div>PM2.5: <strong style="color: var(--text-main);">${c.pm2_5 ?? '–'}</strong></div>
-              <div>PM10: <strong style="color: var(--text-main);">${c.pm10 ?? '–'}</strong></div>
-              <div>NO₂: <strong style="color: var(--text-main);">${c.nitrogen_dioxide ?? '–'}</strong></div>
-              <div>UV: <strong style="color: var(--text-main);">${c.uv_index ?? '–'}</strong></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-2 gap-y-1 text-[11px] text-muted tabular-nums">
+              <div class="whitespace-nowrap">PM2.5: <strong style="color: var(--text-main);">${c.pm2_5 ?? '–'}</strong></div>
+              <div class="whitespace-nowrap">PM10: <strong style="color: var(--text-main);">${c.pm10 ?? '–'}</strong></div>
+              <div class="whitespace-nowrap">NO₂: <strong style="color: var(--text-main);">${c.nitrogen_dioxide ?? '–'}</strong></div>
+              <div class="whitespace-nowrap">UV: <strong style="color: var(--text-main);">${c.uv_index ?? '–'}</strong></div>
             </div>
             <div class="pt-1 border-t border-theme flex flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-muted tabular-nums">
               <span class="font-medium">Pollen:</span>
@@ -1400,7 +1627,8 @@
     function loadPrimaryRows() {
       loadDB();
       loadPendelRoute();
-      loadAutobahn();
+      loadAutoRoute();
+      loadAutobahn(true);
       loadBridges();
       loadWeather();
       loadAirQuality();
