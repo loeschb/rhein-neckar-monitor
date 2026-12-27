@@ -140,7 +140,7 @@
         </h2>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
 
         <!-- Card 1: Deutsche Bahn Abfahrten -->
         <article id="tile-bahn" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-blue-500">
@@ -253,6 +253,40 @@
           <div class="pt-2.5 border-t border-theme flex items-center justify-between text-xs text-muted">
             <span id="autoTimestamp">Stand: –</span>
             <a href="https://maps.google.com" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Google Maps ↗</a>
+          </div>
+        </article>
+
+        <!-- Card 4: Mobilitätsatlas RLP (B9, A61, A65, Worms, Rheinbrücke) -->
+        <article id="tile-autobahn" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-amber-500">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start gap-2.5">
+              <span class="text-lg leading-none mt-0.5">🚧</span>
+              <div>
+                <h3 class="text-sm font-bold">Mobilitätsatlas RLP</h3>
+                <p class="text-xs text-muted">B9 · A61 · A65 · Worms &amp; Brücken</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="mobStatus" class="text-xs px-2 py-0.5 rounded-full border">Lädt…</span>
+              <button onclick="loadMobilitaetsatlas()" title="Verkehrsmeldungen aktualisieren" class="text-xs px-2 py-0.5 rounded-md surface-subtle hover:opacity-80 cursor-pointer">↻</button>
+            </div>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto">
+            <button data-mobfilter="all" class="mob-tab text-xs px-2.5 py-1 rounded-lg font-semibold cursor-pointer whitespace-nowrap bg-amber-600 text-white shadow-sm">Alle</button>
+            <button data-mobfilter="B9" class="mob-tab text-xs px-2.5 py-1 rounded-lg font-medium cursor-pointer whitespace-nowrap surface-subtle text-muted">B9</button>
+            <button data-mobfilter="A61" class="mob-tab text-xs px-2.5 py-1 rounded-lg font-medium cursor-pointer whitespace-nowrap surface-subtle text-muted">A61</button>
+            <button data-mobfilter="A65" class="mob-tab text-xs px-2.5 py-1 rounded-lg font-medium cursor-pointer whitespace-nowrap surface-subtle text-muted">A65</button>
+            <button data-mobfilter="A6/A5" class="mob-tab text-xs px-2.5 py-1 rounded-lg font-medium cursor-pointer whitespace-nowrap surface-subtle text-muted">A6/A5</button>
+          </div>
+
+          <div id="mobContent" class="text-xs space-y-2 flex-1 max-h-72 overflow-y-auto pr-0.5">
+            <div class="text-muted py-4 text-center">Lade Mobilitätsatlas RLP…</div>
+          </div>
+
+          <div class="pt-2.5 border-t border-theme flex items-center justify-between text-xs text-muted">
+            <span id="mobTimestamp">Stand: –</span>
+            <a href="https://mobilitaetsatlas.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">mobilitaetsatlas.de ↗</a>
           </div>
         </article>
 
@@ -487,6 +521,7 @@
       { id: 'bahn', label: 'Bahn', enabled: true },
       { id: 'transitous', label: 'Pendelrouten', enabled: true },
       { id: 'auto', label: 'Auto-Fahrzeit', enabled: true },
+      { id: 'autobahn', label: 'Mobilitätsatlas RLP', enabled: true },
       { id: 'wetter', label: 'Wetter', enabled: true },
       { id: 'luft', label: 'Luft & Pollen', enabled: true },
       { id: 'pegel', label: 'Pegel', enabled: true },
@@ -1542,11 +1577,133 @@
       applyTileStatus('eventsStatus', 'eventsTimestamp', 'events', res);
     }
 
+    // --- 10. Mobilitätsatlas RLP (Baustellen & Sperrungen) ---
+    let activeMobFilter = 'all';
+    let lastMobItems = [];
+
+    function mobTypeBadge(item) {
+      if (item.typ === 'G' || item.sperrungstyp === 'roadClosed') {
+        return ['Vollsperrung', 'bg-rose-500/15 text-rose-400 border-rose-500/30'];
+      }
+      if (item.typ === 'S') {
+        return ['Stau', 'bg-amber-500/15 text-amber-400 border-amber-500/30'];
+      }
+      return ['Baustelle', 'bg-amber-500/15 text-amber-400 border-amber-500/30'];
+    }
+
+    function renderMobList() {
+      const container = document.getElementById('mobContent');
+      const filtered = lastMobItems.filter(item => {
+        if (activeMobFilter === 'all') return true;
+        const hay = `${item.strasse || ''} ${item.beschreibung || ''} ${item.grundDerSperrung || ''}`;
+        if (activeMobFilter === 'B9') return /\bB\s?9\b/i.test(hay);
+        if (activeMobFilter === 'A61') return /\bA\s?61\b/i.test(hay);
+        if (activeMobFilter === 'A65') return /\bA\s?65\b/i.test(hay);
+        if (activeMobFilter === 'A6/A5') return /\bA\s?[56]\b/i.test(hay);
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-3 rounded-xl surface-subtle text-muted text-center">Keine aktiven Meldungen für diesen Filter im Korridor.</div>`;
+        return;
+      }
+
+      const shown = filtered.slice(0, 8);
+      const html = shown.map(item => {
+        const [typeLabel, badgeCls] = mobTypeBadge(item);
+        const [lon, lat] = item.coordinates || [];
+        const osmUrl = Number.isFinite(lat) && Number.isFinite(lon)
+          ? `https://www.openstreetmap.org/?mlat=${lat.toFixed(5)}&mlon=${lon.toFixed(5)}#map=13/${lat.toFixed(5)}/${lon.toFixed(5)}`
+          : null;
+        const detail = item.grundDerSperrung || item.artDerArbeiten || item.beschreibung || 'Verkehrseinschränkung';
+        const tsRaw = item.version || item.von;
+        const tsStr = tsRaw
+          ? new Date(tsRaw).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+          : '';
+        const untilStr = item.bis ? `bis ${formatDeDate(item.bis.slice(0, 10))}` : '';
+
+        return `
+          <div class="p-2.5 rounded-xl surface-subtle space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold shrink-0 ${badgeCls}">${typeLabel}</span>
+                <span class="font-bold truncate">${escapeHtml(item.strasse || 'Straße')}</span>
+              </div>
+              ${osmUrl ? `<a href="${osmUrl}" target="_blank" rel="noopener" class="text-[11px] text-blue-400 hover:underline shrink-0">Karte ↗</a>` : ''}
+            </div>
+            <div class="text-[11px] text-muted leading-snug">${escapeHtml(detail)}</div>
+            <div class="text-[10px] text-muted tabular-nums flex items-center justify-between gap-2">
+              <span>${tsStr ? `Stand ${tsStr}` : ''}${tsStr && untilStr ? ' · ' : ''}${untilStr}</span>
+              ${item.quelle ? `<span class="truncate max-w-[140px]">${escapeHtml(item.quelle)}</span>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+
+      const more = filtered.length > 8
+        ? `<div class="text-[11px] text-muted text-center pt-1">+ ${filtered.length - 8} weitere Meldungen im Korridor</div>`
+        : '';
+      container.innerHTML = html + more;
+    }
+
+    document.querySelectorAll('.mob-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeMobFilter = btn.dataset.mobfilter;
+        document.querySelectorAll('.mob-tab').forEach(b => {
+          const active = b === btn;
+          b.className = `mob-tab text-xs px-2.5 py-1 rounded-lg cursor-pointer whitespace-nowrap ${
+            active ? 'font-semibold bg-amber-600 text-white shadow-sm' : 'font-medium surface-subtle text-muted'
+          }`;
+        });
+        if (lastMobItems.length > 0) renderMobList();
+      });
+    });
+
+    async function loadMobilitaetsatlas() {
+      setBadge('mobStatus', 'Lädt…');
+      const container = document.getElementById('mobContent');
+      const res = await fetchWithFallback(
+        'cache_mob_rlp_baustellen',
+        'https://mobilitaetsatlas.de/api/baustellen',
+        { timeoutMs: 6000, maxStaleMs: 30 * 60 * 1000 }
+      );
+
+      if (!res.ok || !Array.isArray(res.data)) {
+        container.innerHTML = `
+          <div class="p-3 rounded-xl surface-subtle text-muted space-y-1.5">
+            <div class="font-semibold text-rose-400">Mobilitätsatlas RLP nicht erreichbar (${escapeHtml(res.errorKind || 'FORMAT')})</div>
+            <div><a href="https://mobilitaetsatlas.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Direkt auf mobilitaetsatlas.de prüfen ↗</a></div>
+          </div>`;
+        applyTileStatus('mobStatus', 'mobTimestamp', 'autobahn', res.ok ? { ok: false, errorKind: 'FORMAT' } : res);
+        return;
+      }
+
+      const focusRe = /\b(B\s?9|A\s?61|A\s?65|A\s?6|A\s?5)\b|worms|rheinbr[üu]cke|maxau/i;
+      lastMobItems = res.data
+        .filter(item => {
+          const coords = item.coordinates;
+          if (!Array.isArray(coords) || coords.length < 2) return false;
+          const [lon, lat] = coords;
+          if (lat < 48.95 || lat > 49.70 || lon < 8.05 || lon > 8.55) return false;
+          const hay = `${item.strasse || ''} ${item.beschreibung || ''} ${item.grundDerSperrung || ''} ${item.quelle || ''}`;
+          return focusRe.test(hay);
+        })
+        .sort((a, b) => {
+          const sevA = (a.typ === 'G' || a.sperrungstyp === 'roadClosed') ? 0 : 1;
+          const sevB = (b.typ === 'G' || b.sperrungstyp === 'roadClosed') ? 0 : 1;
+          if (sevA !== sevB) return sevA - sevB;
+          return (b.version || '').localeCompare(a.version || '');
+        });
+
+      renderMobList();
+      applyTileStatus('mobStatus', 'mobTimestamp', 'autobahn', res);
+    }
+
     // --- Orchestration ---
     function loadPrimaryRows() {
       loadDB();
       loadPendelRoute();
       loadAutoRoute();
+      loadMobilitaetsatlas();
       loadWeather();
       loadAirQuality();
       loadPegel();
