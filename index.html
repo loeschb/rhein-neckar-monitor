@@ -140,7 +140,7 @@
         </h2>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
         <!-- Card 1: Deutsche Bahn Abfahrten -->
         <article id="tile-bahn" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-blue-500">
@@ -256,85 +256,19 @@
           </div>
         </article>
 
-        <!-- Card 4: Autobahn & B9 -->
-        <article id="tile-autobahn" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-amber-500">
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-start gap-2.5">
-              <span class="text-lg leading-none mt-0.5">🛣️</span>
-              <div>
-                <h3 class="text-sm font-bold">Autobahn &amp; B9 · Staus</h3>
-                <p class="text-xs text-muted">Korridor Worms ↔ Knielingen</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span id="abStatus" class="text-xs px-2 py-0.5 rounded-full border">Lädt…</span>
-              <button onclick="loadAutobahn()" title="Verkehr aktualisieren" class="text-xs px-2 py-0.5 rounded-md surface-subtle hover:opacity-80 cursor-pointer">↻</button>
-            </div>
-          </div>
-
-          <div class="flex gap-1.5 overflow-x-auto">
-            <button data-road="A61" class="ab-tab text-xs px-2.5 py-1 rounded-lg font-semibold cursor-pointer bg-amber-500 text-slate-950 shadow-sm">A61</button>
-            <button data-road="A65" class="ab-tab text-xs px-2.5 py-1 rounded-lg font-medium cursor-pointer surface-subtle text-muted">A65</button>
-            <button data-road="A6" class="ab-tab text-xs px-2.5 py-1 rounded-lg font-medium cursor-pointer surface-subtle text-muted">A6</button>
-            <button data-road="A5" class="ab-tab text-xs px-2.5 py-1 rounded-lg font-medium cursor-pointer surface-subtle text-muted">A5</button>
-            <button data-road="B9" class="ab-tab text-xs px-2.5 py-1 rounded-lg font-medium cursor-pointer surface-subtle text-muted">B9</button>
-          </div>
-
-          <div id="abContent" class="text-xs space-y-2 flex-1">
-            <div class="text-muted py-4 text-center">Prüfe Verkehrsmeldungen…</div>
-          </div>
-
-          <div class="pt-2.5 border-t border-theme flex items-center justify-between text-xs text-muted">
-            <span id="abTimestamp">Stand: –</span>
-            <div class="flex items-center gap-2">
-              <a href="https://mobilitaetsatlas.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">B9/RLP ↗</a>
-              <a href="https://verkehr.autobahn.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">autobahn.de ↗</a>
-            </div>
-          </div>
-        </article>
-
       </div>
     </section>
 
-    <!-- ROW 2: Brücken, Wetter, Natur & Pegel -->
+    <!-- ROW 2: Wetter, Luft & Pegel -->
     <section class="space-y-3">
       <div class="flex items-center gap-2 px-1">
         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
         <h2 class="text-xs font-bold uppercase tracking-wider text-muted">
-          Reihe 2 · Rheinbrücken, Wetter, Luft &amp; Pegel
+          Reihe 2 · Wetter, Luft &amp; Pegel
         </h2>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-
-        <!-- Card 4: Rheinbrücken-Fokus -->
-        <article id="tile-bruecken" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-rose-500">
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-start gap-2.5">
-              <span class="text-lg leading-none mt-0.5">🌉</span>
-              <div>
-                <h3 class="text-sm font-bold">Rheinbrücken-Fokus</h3>
-                <p class="text-xs text-muted">Worms · Mannheim · Maxau</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span id="bridgeStatus" class="text-xs px-2 py-0.5 rounded-full border">Lädt…</span>
-              <button onclick="loadBridges()" title="Aktualisieren" class="text-xs px-2 py-0.5 rounded-md surface-subtle hover:opacity-80 cursor-pointer">↻</button>
-            </div>
-          </div>
-
-          <div id="bridgeContent" class="text-xs space-y-2 flex-1">
-            <div class="text-muted py-4 text-center">Prüfe Rheinbrücken…</div>
-          </div>
-
-          <div class="pt-2.5 border-t border-theme flex items-center justify-between text-xs text-muted">
-            <span id="bridgeTimestamp">Stand: –</span>
-            <div class="flex items-center gap-2">
-              <a href="https://verkehr.rlp.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">RLP ↗</a>
-              <a href="https://verkehrsinfo-bw.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">BW ↗</a>
-            </div>
-          </div>
-        </article>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
         <!-- Card 5: Wetter -->
         <article id="tile-wetter" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-sky-500">
@@ -540,8 +474,6 @@
       { id: 'bahn', label: 'Bahn', enabled: true },
       { id: 'transitous', label: 'Pendelrouten', enabled: true },
       { id: 'auto', label: 'Auto-Fahrzeit', enabled: true },
-      { id: 'autobahn', label: 'Autobahn & B9', enabled: true },
-      { id: 'bruecken', label: 'Rheinbrücken', enabled: true },
       { id: 'wetter', label: 'Wetter', enabled: true },
       { id: 'luft', label: 'Luft & Pollen', enabled: true },
       { id: 'pegel', label: 'Pegel', enabled: true }
@@ -1109,269 +1041,6 @@
       applyTileStatus('autoStatus', 'autoTimestamp', 'auto', res);
     }
 
-    // --- 4. Autobahn & B9 (Promise.allSettled + BBOX + OSM Links) ---
-    const CORRIDOR_BBOX = { minLat: 48.95, maxLat: 49.70, minLon: 8.05, maxLon: 8.55 };
-    const REGIONAL_ROADS = ['A61', 'A65', 'A6', 'A5', 'B9'];
-    let regionalRoadsCache = { ts: 0, promise: null, byRoad: {} };
-
-    document.querySelectorAll('.ab-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        currentRoad = btn.dataset.road;
-        document.querySelectorAll('.ab-tab').forEach(b => {
-          const active = b === btn;
-          b.className = active
-            ? 'ab-tab text-xs px-2.5 py-1 rounded-lg font-semibold cursor-pointer bg-amber-500 text-slate-950 shadow-sm'
-            : 'ab-tab text-xs px-2.5 py-1 rounded-lg font-medium cursor-pointer surface-subtle text-muted';
-        });
-        loadAutobahn();
-      });
-    });
-
-    function extractLatLon(item) {
-      if (item?.coordinate && item.coordinate.lat != null && item.coordinate.long != null) {
-        const lat = Number(item.coordinate.lat);
-        const lon = Number(item.coordinate.long);
-        if (Number.isFinite(lat) && Number.isFinite(lon)) return { lat, lon };
-      }
-      if (Array.isArray(item?.coordinates) && item.coordinates.length >= 2) {
-        const lon = Number(item.coordinates[0]);
-        const lat = Number(item.coordinates[1]);
-        if (Number.isFinite(lat) && Number.isFinite(lon)) return { lat, lon };
-      }
-      return null;
-    }
-
-    function inCorridorBbox(item) {
-      const pt = extractLatLon(item);
-      if (!pt) return true;
-      return pt.lat >= CORRIDOR_BBOX.minLat && pt.lat <= CORRIDOR_BBOX.maxLat &&
-             pt.lon >= CORRIDOR_BBOX.minLon && pt.lon <= CORRIDOR_BBOX.maxLon;
-    }
-
-    async function fetchRoadDataWithFallback(road) {
-      if (road === 'B9') {
-        const res = await fetchWithFallback('cache_b9_rlp', 'https://mobilitaetsatlas.de/api/baustellen', {
-          timeoutMs: 10000,
-          maxStaleMs: 30 * 60 * 1000
-        });
-        if (!res.ok) return res;
-        const all = Array.isArray(res.data) ? res.data : [];
-        const b9Corridor = all.filter(item => {
-          const s = String(item.strasse || '').toUpperCase().replace(/\s+/g, '');
-          return (s === 'B9' || s === 'B009' || s === 'B9N') && inCorridorBbox(item);
-        });
-        const items = b9Corridor.map(item => {
-          const isVollsperrung = String(item.artDerArbeiten || '').toLowerCase().includes('vollsperrung');
-          const dateInfo = (item.von || item.bis)
-            ? `Zeitraum: ${item.von ? new Date(item.von).toLocaleDateString('de-DE') : '–'} bis ${item.bis ? new Date(item.bis).toLocaleDateString('de-DE') : '–'}`
-            : '';
-          return {
-            _kind: isVollsperrung ? 'Sperrung' : 'Baustelle',
-            title: `B9 · ${item.artDerArbeiten || 'Verkehrsmeldung'}`,
-            subtitle: item.beschreibung || '',
-            description: [item.beschreibung, dateInfo].filter(Boolean),
-            _coords: extractLatLon(item)
-          };
-        });
-        return { ...res, data: { items } };
-      }
-
-      if (IS_HTTP_SERVER) {
-        const res = await fetchWithFallback(`cache_ab_${road}`, `/api/autobahn?road=${encodeURIComponent(road)}`, {
-          timeoutMs: 5000,
-          maxStaleMs: 30 * 60 * 1000
-        });
-        if (!res.ok) return res;
-        const closures = (res.data?.closure || []).filter(inCorridorBbox).map(c => ({ ...c, _kind: 'Sperrung', _coords: extractLatLon(c) }));
-        const warnings = (res.data?.warning || []).filter(inCorridorBbox).map(w => ({ ...w, _kind: 'Störung', _coords: extractLatLon(w) }));
-        return { ...res, data: { items: [...closures, ...warnings] } };
-      }
-
-      const [warnRes, closureRes] = await Promise.all([
-        fetchWithFallback(`cache_ab_w_${road}`, `https://verkehr.autobahn.de/o/autobahn/${road}/services/warning`, {
-          timeoutMs: 5000,
-          maxStaleMs: 30 * 60 * 1000
-        }),
-        fetchWithFallback(`cache_ab_c_${road}`, `https://verkehr.autobahn.de/o/autobahn/${road}/services/closure`, {
-          timeoutMs: 5000,
-          maxStaleMs: 30 * 60 * 1000
-        })
-      ]);
-      const ok = warnRes.ok || closureRes.ok;
-      const stale = warnRes.stale || closureRes.stale;
-      const expired = warnRes.expired || closureRes.expired;
-      const fetchedAt = warnRes.fetchedAt || closureRes.fetchedAt || Date.now();
-      const closures = (closureRes.data?.closure || []).filter(inCorridorBbox).map(c => ({ ...c, _kind: 'Sperrung', _coords: extractLatLon(c) }));
-      const warnings = (warnRes.data?.warning || []).filter(inCorridorBbox).map(w => ({ ...w, _kind: 'Störung', _coords: extractLatLon(w) }));
-      return {
-        ok,
-        stale,
-        expired,
-        errorKind: warnRes.errorKind || closureRes.errorKind,
-        fetchedAt,
-        data: { items: [...closures, ...warnings] }
-      };
-    }
-
-    async function fetchAllRegionalRoads(force = false) {
-      const now = Date.now();
-      if (!force && regionalRoadsCache.promise && (now - regionalRoadsCache.ts) < 45000) {
-        return regionalRoadsCache.promise;
-      }
-      const p = (async () => {
-        const settled = await Promise.allSettled(REGIONAL_ROADS.map(r => fetchRoadDataWithFallback(r)));
-        const byRoad = {};
-        REGIONAL_ROADS.forEach((road, idx) => {
-          const s = settled[idx];
-          byRoad[road] = s.status === 'fulfilled'
-            ? s.value
-            : { ok: false, stale: false, errorKind: 'UNKNOWN', data: { items: [] }, fetchedAt: null };
-        });
-        regionalRoadsCache = { ts: Date.now(), promise: p, byRoad };
-        return byRoad;
-      })();
-      regionalRoadsCache = { ts: now, promise: p, byRoad: regionalRoadsCache.byRoad };
-      return p;
-    }
-
-    async function loadAutobahn(force = false) {
-      setBadge('abStatus', 'Lädt…');
-      const container = document.getElementById('abContent');
-      const byRoad = await fetchAllRegionalRoads(force);
-      const res = byRoad[currentRoad];
-
-      if (!res || !res.ok) {
-        container.innerHTML = `
-          <div class="p-3 rounded-xl surface-subtle text-muted space-y-1.5">
-            <div class="font-semibold text-rose-400">Verkehrs-API nicht erreichbar (${escapeHtml(res?.errorKind || 'UNKNOWN')})</div>
-            <div class="flex gap-3">
-              <a href="https://verkehr.autobahn.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">autobahn.de ↗</a>
-              <a href="https://mobilitaetsatlas.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">mobilitaetsatlas.de ↗</a>
-            </div>
-          </div>`;
-        applyTileStatus('abStatus', 'abTimestamp', 'autobahn', res);
-        return;
-      }
-
-      const items = (res.data?.items || []).slice(0, 5);
-      if (items.length === 0) {
-        const label = currentRoad === 'B9' ? 'B9 (Korridor)' : `${currentRoad} (Korridor)`;
-        container.innerHTML = `
-          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-medium">
-            ✓ Freie Fahrt: Keine Störungen/Baustellen auf der ${escapeHtml(label)}.
-          </div>`;
-      } else {
-        container.innerHTML = items.map(item => {
-          const isClosure = item._kind === 'Sperrung';
-          const badgeCls = isClosure
-            ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
-            : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
-          const descLines = Array.isArray(item.description)
-            ? item.description.map(d => String(d).trim()).filter(Boolean)
-            : [];
-          const detailPreview = descLines.slice(0, 2).join(' · ');
-          const fullDetails = descLines.join('\n');
-          const hasMore = descLines.length > 2 || detailPreview.length > 85;
-          const osmLink = item._coords
-            ? `<a href="https://www.openstreetmap.org/?mlat=${item._coords.lat}&mlon=${item._coords.lon}#map=13/${item._coords.lat}/${item._coords.lon}" target="_blank" rel="noopener" class="text-blue-400 hover:underline shrink-0">🗺️ Karte ↗</a>`
-            : '';
-
-          return `
-            <div class="p-2.5 rounded-xl surface-subtle space-y-1">
-              <div class="flex items-center justify-between gap-1.5">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold border shrink-0 ${badgeCls}">${item._kind}</span>
-                  <span class="font-semibold truncate">${escapeHtml(item.title || item.subtitle || 'Meldung')}</span>
-                </div>
-                ${osmLink}
-              </div>
-              ${item.subtitle && item.title !== item.subtitle ? `<div class="text-muted font-medium truncate">${escapeHtml(item.subtitle)}</div>` : ''}
-              ${detailPreview ? `
-                <div class="text-[11px] text-muted leading-snug">
-                  ${hasMore
-                    ? `<details><summary class="cursor-pointer text-blue-400 hover:underline list-none">Details (Länge/Info) ▾</summary><div class="mt-1 whitespace-pre-line text-muted">${escapeHtml(fullDetails)}</div></details>`
-                    : `<div>${escapeHtml(detailPreview)}</div>`}
-                </div>` : ''}
-            </div>`;
-        }).join('');
-      }
-      applyTileStatus('abStatus', 'abTimestamp', 'autobahn', res);
-    }
-
-    // --- 5. Rheinbrücken-Fokus (abgeleitet aus regionalen Verkehrsdaten) ---
-    async function loadBridges() {
-      setBadge('bridgeStatus', 'Lädt…');
-      const container = document.getElementById('bridgeContent');
-      const byRoad = await fetchAllRegionalRoads(false);
-      const r61 = byRoad['A61'];
-      const r6 = byRoad['A6'];
-      const r65 = byRoad['A65'];
-
-      const anyOk = r61?.ok || r6?.ok || r65?.ok;
-      const combinedRes = {
-        ok: Boolean(anyOk),
-        stale: Boolean(r61?.stale || r6?.stale || r65?.stale),
-        expired: Boolean(r61?.expired || r6?.expired || r65?.expired),
-        errorKind: r61?.errorKind || r6?.errorKind || r65?.errorKind,
-        fetchedAt: r61?.fetchedAt || r6?.fetchedAt || r65?.fetchedAt
-      };
-
-      if (!anyOk) {
-        container.innerHTML = `
-          <div class="p-3 rounded-xl surface-subtle text-muted space-y-1.5">
-            <div class="font-semibold text-rose-400">Brücken-Check nicht erreichbar (${escapeHtml(combinedRes.errorKind || 'UNKNOWN')})</div>
-            <div class="flex gap-3">
-              <a href="https://verkehr.rlp.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">RLP ↗</a>
-              <a href="https://verkehrsinfo-bw.de" target="_blank" rel="noopener" class="text-blue-400 hover:underline">BW ↗</a>
-            </div>
-          </div>`;
-        applyTileStatus('bridgeStatus', 'bridgeTimestamp', 'bruecken', combinedRes);
-        return;
-      }
-
-      const matchBridge = (res, keywords) => {
-        if (!res?.ok || !res.data?.items) return [];
-        return res.data.items.filter(item => {
-          const text = `${item.title || ''} ${item.subtitle || ''} ${(item.description || []).join(' ')}`.toLowerCase();
-          return keywords.some(k => text.includes(k));
-        });
-      };
-
-      const bridges = [
-        {
-          name: 'Rheinbrücke Worms / A61 Frankenthal',
-          hits: matchBridge(r61, ['rheinbrücke', 'worms', 'frankenthal', 'nibelungen'])
-        },
-        {
-          name: 'A6 Rheinbrücke Mannheim / Sandhofen',
-          hits: matchBridge(r6, ['rheinbrücke', 'sandhofen', 'mannheim', 'ludwigshafen', 'theodor-heuss'])
-        },
-        {
-          name: 'Rheinbrücke Maxau (KA / Wörth)',
-          hits: matchBridge(r65, ['rheinbrücke', 'maxau', 'wörth', 'karlsruhe'])
-        }
-      ];
-
-      container.innerHTML = `
-        <div class="space-y-1.5">
-          ${bridges.map(b => {
-            const hasHit = b.hits.length > 0;
-            const badge = hasHit
-              ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">${b.hits.length} Meldung</span>`
-              : `<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">Frei</span>`;
-            return `
-              <div class="p-2.5 rounded-xl surface-subtle flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="font-semibold truncate">${b.name}</div>
-                  ${hasHit ? `<div class="text-[11px] text-amber-400 truncate">${escapeHtml(b.hits[0].title || b.hits[0].subtitle || 'Einschränkung')}</div>` : ''}
-                </div>
-                ${badge}
-              </div>`;
-          }).join('')}
-        </div>
-      `;
-      applyTileStatus('bridgeStatus', 'bridgeTimestamp', 'bruecken', combinedRes);
-    }
 
     // --- 5. Open-Meteo Wetter ---
     function wmoText(code) {
@@ -1628,8 +1297,6 @@
       loadDB();
       loadPendelRoute();
       loadAutoRoute();
-      loadAutobahn(true);
-      loadBridges();
       loadWeather();
       loadAirQuality();
       loadPegel();
