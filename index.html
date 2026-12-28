@@ -257,7 +257,7 @@
         </article>
 
         <!-- Card 4: Verkehr RLP & BW (Mobilitätsatlas RLP + VerkehrsInfo BW) -->
-        <article id="tile-autobahn" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 border-t-4 border-t-amber-500">
+        <article id="tile-autobahn" class="surface-card rounded-2xl p-4 shadow-sm flex flex-col gap-3 min-w-0 overflow-hidden border-t-4 border-t-amber-500">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-start gap-2.5">
               <span class="text-lg leading-none mt-0.5">🚧</span>
@@ -272,7 +272,7 @@
             </div>
           </div>
 
-          <div class="flex gap-1.5 overflow-x-auto pb-0.5">
+          <div class="flex flex-wrap gap-1.5 overflow-visible">
             <button data-mobfilter="all" class="mob-tab text-xs px-2 py-1 rounded-lg font-semibold cursor-pointer whitespace-nowrap bg-amber-600 text-white shadow-sm">Alle</button>
             <button data-mobfilter="A61" class="mob-tab text-xs px-2 py-1 rounded-lg font-medium cursor-pointer whitespace-nowrap surface-subtle text-muted">A61</button>
             <button data-mobfilter="A65" class="mob-tab text-xs px-2 py-1 rounded-lg font-medium cursor-pointer whitespace-nowrap surface-subtle text-muted">A65</button>
@@ -282,7 +282,7 @@
             <button data-mobfilter="bruecken" class="mob-tab text-xs px-2 py-1 rounded-lg font-medium cursor-pointer whitespace-nowrap surface-subtle text-muted">Brücken</button>
           </div>
 
-          <div id="mobContent" class="text-xs space-y-2 flex-1 max-h-72 overflow-y-auto pr-0.5">
+          <div id="mobContent" style="scrollbar-width: thin;" class="text-xs space-y-2 flex-1 max-h-72 overflow-y-auto pr-1">
             <div class="text-muted py-4 text-center">Lade RLP &amp; BW Verkehrsdaten…</div>
           </div>
 
@@ -298,22 +298,18 @@
       </div>
     </section>
 
-    <!-- Compact Polizei-Presseportal Ticker Band -->
-    <section id="tile-polizei" class="surface-card rounded-2xl px-4 py-2.5 shadow-sm flex flex-col gap-2">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="text-sm leading-none">🚓</span>
-          <span class="text-xs font-bold uppercase tracking-wider text-muted">Polizei-Presseportal</span>
-          <span class="text-[11px] text-muted hidden sm:inline">· Mainz/Worms · Mannheim · Karlsruhe</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="polizeiStatus" class="text-[11px] px-2 py-0.5 rounded-full border">Lädt…</span>
-          <span id="polizeiTimestamp" class="text-[11px] text-muted hidden md:inline">Stand: –</span>
-          <button onclick="loadPolizeiTicker()" title="Polizei-Ticker aktualisieren" class="text-xs px-2 py-0.5 rounded-md surface-subtle hover:opacity-80 cursor-pointer">↻</button>
-        </div>
+    <!-- Compact Polizei-Presseportal Quick Links -->
+    <section id="tile-polizei" class="surface-card rounded-2xl px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="text-sm leading-none">🚓</span>
+        <span class="font-bold uppercase tracking-wider text-muted">Polizei-Presseportal</span>
       </div>
-      <div id="polizeiContent" class="text-xs space-y-1">
-        <div class="text-muted">Prüfe Polizei-Presseportal…</div>
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="https://www.presseportal.de/blaulicht/nr/117708" target="_blank" rel="noopener" class="text-blue-400 hover:underline font-medium">Polizei Mainz/Worms ↗</a>
+        <span class="text-muted">·</span>
+        <a href="https://www.presseportal.de/blaulicht/nr/14915" target="_blank" rel="noopener" class="text-blue-400 hover:underline font-medium">Mannheim ↗</a>
+        <span class="text-muted">·</span>
+        <a href="https://www.presseportal.de/blaulicht/nr/110972" target="_blank" rel="noopener" class="text-blue-400 hover:underline font-medium">Karlsruhe ↗</a>
       </div>
     </section>
 
@@ -546,7 +542,6 @@
       { id: 'transitous', label: 'Pendelrouten', enabled: true },
       { id: 'auto', label: 'Auto-Fahrzeit', enabled: true },
       { id: 'autobahn', label: 'Verkehr RLP/BW', enabled: true },
-      { id: 'polizei', label: 'Polizei-Ticker', enabled: true },
       { id: 'wetter', label: 'Wetter', enabled: true },
       { id: 'luft', label: 'Luft & Pollen', enabled: true },
       { id: 'pegel', label: 'Pegel', enabled: true },
@@ -1873,97 +1868,12 @@
       applyTileStatus('mobStatus', 'mobTimestamp', 'autobahn', combinedRes);
     }
 
-    // --- 11. Polizei-Presseportal Ticker (Mainz/Worms, Mannheim, Karlsruhe) ---
-    async function loadPolizeiTicker() {
-      setBadge('polizeiStatus', 'Lädt…');
-      const container = document.getElementById('polizeiContent');
-      const feeds = [
-        { id: '117708', label: 'PP Mainz/Worms', url: 'https://www.presseportal.de/rss/dienststelle_117708.rss2', web: 'https://www.presseportal.de/blaulicht/nr/117708' },
-        { id: '14915', label: 'PP Mannheim', url: 'https://www.presseportal.de/rss/dienststelle_14915.rss2', web: 'https://www.presseportal.de/blaulicht/nr/14915' },
-        { id: '110972', label: 'PP Karlsruhe', url: 'https://www.presseportal.de/rss/dienststelle_110972.rss2', web: 'https://www.presseportal.de/blaulicht/nr/110972' }
-      ];
-
-      const settled = await Promise.allSettled(
-        feeds.map(f => fetchWithFallback(`cache_pol_${f.id}`, f.url, { timeoutMs: 5000, maxStaleMs: 30 * 60 * 1000, responseType: 'text' }))
-      );
-      const results = settled.map((s, idx) => ({ feed: feeds[idx], res: s.status === 'fulfilled' ? s.value : { ok: false, errorKind: 'UNKNOWN' } }));
-      const anyOk = results.some(x => x.res.ok);
-      const combinedRes = {
-        ok: anyOk,
-        stale: results.some(x => x.res.stale),
-        expired: results.some(x => x.res.expired),
-        errorKind: results.find(x => !x.res.ok || x.res.errorKind)?.res.errorKind,
-        fetchedAt: results.find(x => x.res.fetchedAt)?.res.fetchedAt
-      };
-
-      const portalLinksHtml = feeds.map(f =>
-        `<a href="${f.web}" target="_blank" rel="noopener" class="text-blue-400 hover:underline font-medium">${escapeHtml(f.label)} ↗</a>`
-      ).join('<span class="text-muted">·</span>');
-
-      if (!anyOk) {
-        container.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
-            <span>Direktabruf im Browser durch CORS blockiert (${escapeHtml(combinedRes.errorKind || 'CORS_OR_NETWORK')}) – Direktlinks:</span>
-            <div class="flex flex-wrap items-center gap-2">${portalLinksHtml}</div>
-          </div>`;
-        applyTileStatus('polizeiStatus', 'polizeiTimestamp', 'polizei', combinedRes);
-        return;
-      }
-
-      const entries = [];
-      results.forEach(({ feed, res }) => {
-        if (!res.ok || typeof res.data !== 'string') return;
-        try {
-          const doc = new DOMParser().parseFromString(res.data, 'text/xml');
-          doc.querySelectorAll('item').forEach(it => {
-            const title = (it.querySelector('title')?.textContent || '').trim();
-            const desc = (it.querySelector('description')?.textContent || '').trim();
-            const link = (it.querySelector('link')?.textContent || feed.web).trim();
-            const pub = (it.querySelector('pubDate')?.textContent || '').trim();
-            if (!CORRIDOR_RE.test(`${title} ${desc}`)) return;
-            const isUnfall = /unfall|sperrung|stau|kollision|überschlag|geisterfahrer/i.test(`${title} ${desc}`);
-            entries.push({
-              source: feed.label,
-              type: isUnfall ? 'Unfall / Verkehr' : 'Polizei',
-              title: title.replace(/^POL-[A-Z-]+:\s*/i, ''),
-              link,
-              pubIso: pub ? new Date(pub).toISOString() : '',
-              pubLabel: pub ? formatShortTs(pub) : ''
-            });
-          });
-        } catch (_) {}
-      });
-
-      entries.sort((a, b) => (b.pubIso || '').localeCompare(a.pubIso || ''));
-      const top3 = entries.slice(0, 3);
-
-      if (top3.length === 0) {
-        container.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
-            <span>Keine aktuellen Korridor-Meldungen in den RSS-Feeds.</span>
-            <div class="flex flex-wrap items-center gap-2">${portalLinksHtml}</div>
-          </div>`;
-      } else {
-        container.innerHTML = top3.map(e => `
-          <div class="flex flex-wrap items-center justify-between gap-2 py-1 border-b border-theme last:border-b-0 text-[11px]">
-            <div class="min-w-0 flex-1 leading-snug">
-              <span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold mr-1 ${e.type === 'Unfall / Verkehr' ? 'bg-rose-500/15 text-rose-400 border-rose-500/30' : 'bg-blue-500/15 text-blue-400 border-blue-500/30'}">${escapeHtml(e.type)}</span>
-              <strong>${escapeHtml(e.source)}</strong> ·
-              <a href="${escapeHtml(e.link)}" target="_blank" rel="noopener" class="text-blue-400 hover:underline">${escapeHtml(e.title)} ↗</a>
-            </div>
-            <span class="text-[10px] text-muted tabular-nums shrink-0">${escapeHtml(e.pubLabel)}</span>
-          </div>`).join('');
-      }
-      applyTileStatus('polizeiStatus', 'polizeiTimestamp', 'polizei', combinedRes);
-    }
-
     // --- Orchestration ---
     function loadPrimaryRows() {
       loadDB();
       loadPendelRoute();
       loadAutoRoute();
       loadTrafficCorridor();
-      loadPolizeiTicker();
       loadWeather();
       loadAirQuality();
       loadPegel();
