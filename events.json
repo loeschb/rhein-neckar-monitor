@@ -1,77 +1,89 @@
 {
   "worms": [
     {
-      "title": "Dschungelbuch - das Musical",
-      "when": "Jan 5, 4:00 PM",
+      "title": "The Best of Black Gospel - \"Joy to the World\" Tour",
+      "when": "28.11. · 17:00 Uhr",
+      "iso": "2026-11-28T17:00",
       "venue": "Das Wormser, Theater Kultur und Tagungszentrum",
       "link": ""
     },
     {
-      "title": "Bad Moon Rising - The Creedence Clearwater Review",
-      "when": "Feb 20, 7:00 PM",
-      "venue": "Das Wormser, Theater Kultur und Tagungszentrum",
-      "link": ""
-    },
-    {
-      "title": "Hélène Grimaud (pianoforte)",
-      "when": "Feb 13, 8:00 PM",
-      "venue": "Das Wormser, Theater Kultur und Tagungszentrum",
-      "link": ""
-    },
-    {
-      "title": "Circus Cristallo - Colossal Extreme - Die neue Show - Familientag",
-      "when": "Jan 1, 3:00 PM",
+      "title": "Circus Cristallo - Colossal Extreme - Die...",
+      "when": "22.12. · 19:00 Uhr",
+      "iso": "2026-12-22T19:00",
       "venue": "Festplatz",
       "link": ""
     },
     {
-      "title": "Chinesischer Nationalcircus - ZENsation - Chinas Grossmeister der Balance",
-      "when": "May 5, 8:00 PM",
+      "title": "Circus Cristallo - Colossal Extreme - Die neue Show - Familientag",
+      "when": "01.01. · 15:00 Uhr",
+      "iso": "2027-01-01T15:00",
+      "venue": "Festplatz",
+      "link": ""
+    },
+    {
+      "title": "Dschungelbuch - das Musical",
+      "when": "05.01. · 16:00 Uhr",
+      "iso": "2027-01-05T16:00",
       "venue": "Das Wormser, Theater Kultur und Tagungszentrum",
       "link": ""
     },
     {
-      "title": "The Billy Joel Experience",
-      "when": "Jan 30, 8:00 PM",
-      "venue": "Das Wormser, Theater Kultur und Tagungszentrum",
+      "title": "Circus Cristallo - Colossal Extreme",
+      "when": "07.01. · 19:00 Uhr",
+      "iso": "2027-01-07T19:00",
+      "venue": "Festplatz",
+      "link": ""
+    },
+    {
+      "title": "Best of...: the Great Ladies in Jazz!",
+      "when": "16.01. · 20:00 Uhr",
+      "iso": "2027-01-16T20:00",
+      "venue": "LincolnTheater",
       "link": ""
     }
   ],
   "karlsruhe": [
     {
-      "title": "Candlelight: Ed Sheeran & Coldplay",
-      "when": "Jan 2, 8:30 PM",
-      "venue": "Schlosshotel Karlsruhe",
+      "title": "Silvester Gala 2026",
+      "when": "31.12. · 18:30 Uhr",
+      "iso": "2026-12-31T18:30",
+      "venue": "Akropolis-Ziegler Restaurant",
       "link": ""
     },
     {
       "title": "Candlelight: Tribut an Queen und die Beatles",
-      "when": "Jan 2, 4:30 PM",
+      "when": "02.01. · 16:30 Uhr",
+      "iso": "2027-01-02T16:30",
       "venue": "Schlosshotel Karlsruhe",
       "link": ""
     },
     {
-      "title": "Candlelight: Tribute to Michael Jackson",
-      "when": "Jan 3, 7:30 PM",
-      "venue": "Kleine Kirche",
+      "title": "Der Zauberer von Oz",
+      "when": "02.01. · 17:00 Uhr",
+      "iso": "2027-01-02T17:00",
+      "venue": "Badisches Staatstheater Karlsruhe",
       "link": ""
     },
     {
-      "title": "Candlelight: A Tribute to Taylor Swift",
-      "when": "Jan 9, 4:30 PM",
-      "venue": "Schlosshotel Karlsruhe",
+      "title": "Sinfonisches Jugendblasorchester Karlsruhe, Stefan Kollmann (conductor)",
+      "when": "06.01. · 17:00 Uhr",
+      "iso": "2027-01-06T17:00",
+      "venue": "Badisches Staatstheater Karlsruhe",
       "link": ""
     },
     {
-      "title": "New Years Eve",
-      "when": "Dec 31, 10:00 PM",
-      "venue": "Aposto Karlsruhe",
+      "title": "Karneval der Tiere",
+      "when": "06.01. · 19:00 Uhr",
+      "iso": "2027-01-06T19:00",
+      "venue": "Staatliches Museum für Naturkunde Karlsruhe",
       "link": ""
     },
     {
-      "title": "The 12 Tenors",
-      "when": "Apr 9, 8:00 PM",
-      "venue": "Stadthalle Karlsruhe",
+      "title": "Die Comedian Harmonists",
+      "when": "09.01. · 18:00 Uhr",
+      "iso": "2027-01-09T18:00",
+      "venue": "Badisches Staatstheater Karlsruhe",
       "link": ""
     }
   ]
