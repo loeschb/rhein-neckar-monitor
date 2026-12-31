@@ -104,6 +104,8 @@ jobs:
 
                   date_obj = ev.get("date") or {}
                   iso, when_de = to_iso_and_de(date_obj.get("when", ""), date_obj.get("start_date", ""))
+                  if iso[:10] < datetime.now().strftime("%Y-%m-%d"):
+                      continue
                   venue_obj = ev.get("venue") or {}
                   venue = (venue_obj.get("name") or "").strip()
                   if not venue and isinstance(ev.get("address"), list):

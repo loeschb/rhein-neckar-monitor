@@ -1614,6 +1614,7 @@
 
           return { ...ev, sortTs, whenDe };
         })
+        .filter(ev => ev.sortTs >= new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime())
         .sort((a, b) => a.sortTs - b.sortTs);
     }
 
