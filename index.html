@@ -1724,6 +1724,9 @@
       const title = String(ev.title || '').trim();
       const venue = String(ev.venue || '').trim();
       const link = String(ev.link || '').trim();
+      let desc = String(ev.desc || '').replace(/\s+/g, ' ').trim();
+      if (desc.length > 300) desc = desc.slice(0, 299).trimEnd() + '…';
+
       const startDt = Number.isFinite(ev.sortTs) && ev.sortTs < Number.MAX_SAFE_INTEGER ? new Date(ev.sortTs) : null;
       if (!startDt || Number.isNaN(startDt.getTime())) return '';
 
@@ -1740,15 +1743,25 @@
         datesParam = `${fmtD(startDt)}/${fmtD(endDt)}`;
       }
 
-      const params = [
-        'action=TEMPLATE',
-        `text=${encodeURIComponent(title)}`,
-        `dates=${datesParam}`,
-        venue ? `location=${encodeURIComponent(venue)}` : '',
-        link ? `details=${encodeURIComponent(link)}` : ''
-      ].filter(Boolean).join('&');
+      const buildUrl = (detailsText) => {
+        const params = [
+          'action=TEMPLATE',
+          `text=${encodeURIComponent(title)}`,
+          `dates=${datesParam}`,
+          venue ? `location=${encodeURIComponent(venue)}` : '',
+          detailsText ? `details=${encodeURIComponent(detailsText)}` : ''
+        ].filter(Boolean).join('&');
+        return `https://calendar.google.com/calendar/render?${params}`;
+      };
 
-      return `https://calendar.google.com/calendar/render?${params}`;
+      let details = [desc, link].filter(Boolean).join('\n\n');
+      let url = buildUrl(details);
+      if (url.length > 1800 && desc) {
+        desc = desc.slice(0, 140).trimEnd() + '…';
+        details = [desc, link].filter(Boolean).join('\n\n');
+        url = buildUrl(details);
+      }
+      return url;
     }
 
     function renderEventGroup(cityLabel, items) {
@@ -1759,6 +1772,7 @@
         const when = String(ev.whenDe || '').trim();
         const venue = String(ev.venue || '').trim();
         const link = String(ev.link || '').trim();
+        const desc = String(ev.desc || '').replace(/\s+/g, ' ').trim();
         const gcalUrl = buildGCalUrl(ev);
         const titleHtml = link
           ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="font-medium text-blue-400 hover:underline">${escapeHtml(title)} ↗</a>`
@@ -1768,7 +1782,7 @@
           : '';
         const meta = [when, venue].filter(Boolean).join(' · ');
         return `
-          <div class="py-1 border-b border-theme last:border-b-0 space-y-0.5">
+          <div class="py-1 border-b border-theme last:border-b-0 space-y-0.5" ${desc ? `title="${escapeHtml(desc)}"` : ''}>
             <div class="flex items-start justify-between gap-1.5 leading-snug">
               <div class="min-w-0">${titleHtml}</div>
               ${calBtn}
