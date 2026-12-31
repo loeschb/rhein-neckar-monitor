@@ -1,4 +1,78 @@
 {
-  "worms": [],
-  "karlsruhe": []
+  "worms": [
+    {
+      "title": "Dschungelbuch - das Musical",
+      "when": "Jan 5, 4:00 PM",
+      "venue": "Das Wormser, Theater Kultur und Tagungszentrum",
+      "link": ""
+    },
+    {
+      "title": "Bad Moon Rising - The Creedence Clearwater Review",
+      "when": "Feb 20, 7:00 PM",
+      "venue": "Das Wormser, Theater Kultur und Tagungszentrum",
+      "link": ""
+    },
+    {
+      "title": "Hélène Grimaud (pianoforte)",
+      "when": "Feb 13, 8:00 PM",
+      "venue": "Das Wormser, Theater Kultur und Tagungszentrum",
+      "link": ""
+    },
+    {
+      "title": "Circus Cristallo - Colossal Extreme - Die neue Show - Familientag",
+      "when": "Jan 1, 3:00 PM",
+      "venue": "Festplatz",
+      "link": ""
+    },
+    {
+      "title": "Chinesischer Nationalcircus - ZENsation - Chinas Grossmeister der Balance",
+      "when": "May 5, 8:00 PM",
+      "venue": "Das Wormser, Theater Kultur und Tagungszentrum",
+      "link": ""
+    },
+    {
+      "title": "The Billy Joel Experience",
+      "when": "Jan 30, 8:00 PM",
+      "venue": "Das Wormser, Theater Kultur und Tagungszentrum",
+      "link": ""
+    }
+  ],
+  "karlsruhe": [
+    {
+      "title": "Candlelight: Ed Sheeran & Coldplay",
+      "when": "Jan 2, 8:30 PM",
+      "venue": "Schlosshotel Karlsruhe",
+      "link": ""
+    },
+    {
+      "title": "Candlelight: Tribut an Queen und die Beatles",
+      "when": "Jan 2, 4:30 PM",
+      "venue": "Schlosshotel Karlsruhe",
+      "link": ""
+    },
+    {
+      "title": "Candlelight: Tribute to Michael Jackson",
+      "when": "Jan 3, 7:30 PM",
+      "venue": "Kleine Kirche",
+      "link": ""
+    },
+    {
+      "title": "Candlelight: A Tribute to Taylor Swift",
+      "when": "Jan 9, 4:30 PM",
+      "venue": "Schlosshotel Karlsruhe",
+      "link": ""
+    },
+    {
+      "title": "New Years Eve",
+      "when": "Dec 31, 10:00 PM",
+      "venue": "Aposto Karlsruhe",
+      "link": ""
+    },
+    {
+      "title": "The 12 Tenors",
+      "when": "Apr 9, 8:00 PM",
+      "venue": "Stadthalle Karlsruhe",
+      "link": ""
+    }
+  ]
 }
