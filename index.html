@@ -1720,10 +1720,15 @@
         .sort((a, b) => a.sortTs - b.sortTs);
     }
 
+    function safeUrl(u) {
+      const s = String(u || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '';
+    }
+
     function buildGCalUrl(ev) {
       const title = String(ev.title || '').trim();
       const venue = String(ev.venue || '').trim();
-      const link = String(ev.link || '').trim();
+      const link = safeUrl(ev.link);
       let desc = String(ev.desc || '').replace(/\s+/g, ' ').trim();
       if (desc.length > 300) desc = desc.slice(0, 299).trimEnd() + '…';
 
@@ -1773,23 +1778,27 @@
         const title = String(ev.title || '').trim();
         const when = String(ev.whenDe || '').trim();
         const venue = String(ev.venue || '').trim();
-        const link = String(ev.link || '').trim();
+        const link = safeUrl(ev.link);
         const desc = String(ev.desc || '').replace(/\s+/g, ' ').trim();
         const gcalUrl = buildGCalUrl(ev);
+        const searchUrl = `https://www.google.com/search?q=${encodeURIComponent([title, venue].filter(Boolean).join(' '))}`;
         const titleHtml = link
-          ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="font-medium text-blue-400 hover:underline">${escapeHtml(title)} ↗</a>`
-          : `<span class="font-medium">${escapeHtml(title)}</span>`;
+          ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="font-medium text-blue-400 hover:underline line-clamp-2">${escapeHtml(title)}</a>`
+          : `<span class="font-medium line-clamp-2">${escapeHtml(title)}</span>`;
+        const searchBtn = !link
+          ? `<a href="${searchUrl}" target="_blank" rel="noopener noreferrer" title="Bei Google suchen" class="text-[11px] opacity-75 hover:opacity-100 p-0.5">🔍</a>`
+          : '';
         const calBtn = gcalUrl
-          ? `<a href="${gcalUrl}" target="_blank" rel="noopener" title="In Google Kalender speichern" class="shrink-0 text-[11px] opacity-75 hover:opacity-100">📅</a>`
+          ? `<a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" title="In Google Kalender speichern" class="text-[11px] opacity-75 hover:opacity-100 p-0.5">📅</a>`
           : '';
         const meta = [when, venue].filter(Boolean).join(' · ');
         return `
           <div class="py-1 border-b border-theme last:border-b-0 space-y-0.5" ${desc ? `title="${escapeHtml(desc)}"` : ''}>
-            <div class="flex items-start justify-between gap-1.5 leading-snug">
-              <div class="min-w-0">${titleHtml}</div>
-              ${calBtn}
+            <div class="flex items-start justify-between gap-2 leading-snug">
+              <div class="min-w-0 flex-1">${titleHtml}</div>
+              <div class="flex items-center gap-1.5 shrink-0">${searchBtn}${calBtn}</div>
             </div>
-            ${meta ? `<div class="text-[10px] text-muted">${escapeHtml(meta)}</div>` : ''}
+            ${meta ? `<div class="text-[10px] text-muted truncate">${escapeHtml(meta)}</div>` : ''}
           </div>`;
       }).join('');
       if (!rows) return '';
