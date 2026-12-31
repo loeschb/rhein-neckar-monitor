@@ -1,20 +1,6 @@
 {
   "worms": [
     {
-      "title": "The Best of Black Gospel - \"Joy to the World\" Tour",
-      "when": "28.11. · 17:00 Uhr",
-      "iso": "2026-11-28T17:00",
-      "venue": "Das Wormser, Theater Kultur und Tagungszentrum",
-      "link": ""
-    },
-    {
-      "title": "Circus Cristallo - Colossal Extreme - Die...",
-      "when": "22.12. · 19:00 Uhr",
-      "iso": "2026-12-22T19:00",
-      "venue": "Festplatz",
-      "link": ""
-    },
-    {
       "title": "Circus Cristallo - Colossal Extreme - Die neue Show - Familientag",
       "when": "01.01. · 15:00 Uhr",
       "iso": "2027-01-01T15:00",
@@ -40,6 +26,64 @@
       "when": "16.01. · 20:00 Uhr",
       "iso": "2027-01-16T20:00",
       "venue": "LincolnTheater",
+      "link": ""
+    },
+    {
+      "title": "3. Abonnementkonzert",
+      "when": "20.01. · 20:00 Uhr",
+      "iso": "2027-01-20T20:00",
+      "venue": "Das Wormser, Theater Kultur und Tagungszentrum",
+      "link": ""
+    },
+    {
+      "title": "Kings of Floyd",
+      "when": "23.01. · 20:00 Uhr",
+      "iso": "2027-01-23T20:00",
+      "venue": "Das Wormser, Theater Kultur und Tagungszentrum",
+      "link": ""
+    }
+  ],
+  "mannheim": [
+    {
+      "title": "Philharmonisches Orchester Heidelberg",
+      "when": "31.12. · 18:00 Uhr",
+      "iso": "2026-12-31T18:00",
+      "venue": "Concert Hall Stadthalle Heidelberg",
+      "link": ""
+    },
+    {
+      "title": "Coldplay Musik-Dinner Show - Dreifach magische Dinner Show",
+      "when": "31.12. · 19:30 Uhr",
+      "iso": "2026-12-31T19:30",
+      "venue": "Heidelberg Castle",
+      "link": ""
+    },
+    {
+      "title": "Silvestersause",
+      "when": "31.12. · 20:00 Uhr",
+      "iso": "2026-12-31T20:00",
+      "venue": "Zwinger 3",
+      "link": ""
+    },
+    {
+      "title": "Michael Hofstetter",
+      "when": "01.01. · 17:00 Uhr",
+      "iso": "2027-01-01T17:00",
+      "venue": "Concert Hall Stadthalle Heidelberg",
+      "link": ""
+    },
+    {
+      "title": "Magic Kids Show",
+      "when": "03.01. · 10:45 Uhr",
+      "iso": "2027-01-03T10:45",
+      "venue": "Culture and Congress Centre Frauenbad Heidelberg",
+      "link": ""
+    },
+    {
+      "title": "Candlelight: Queen & ABBA",
+      "when": "03.01. · 19:30 Uhr",
+      "iso": "2027-01-03T19:30",
+      "venue": "Culture and Congress Centre Frauenbad Heidelberg",
       "link": ""
     }
   ],
