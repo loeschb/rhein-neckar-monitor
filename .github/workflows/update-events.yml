@@ -70,13 +70,17 @@ jobs:
                   "q": "Veranstaltungen Konzerte in Worms",
                   "location": "Worms, Germany",
               },
+              "mannheim": {
+                  "q": "Veranstaltungen Konzerte Theater in Mannheim Heidelberg",
+                  "location": "Mannheim, Germany",
+              },
               "karlsruhe": {
                   "q": "Veranstaltungen Theater Konzerte in Karlsruhe",
                   "location": "Karlsruhe, Germany",
               },
           }
 
-          out = {"worms": [], "karlsruhe": []}
+          out = {"worms": [], "mannheim": [], "karlsruhe": []}
           for key, cfg in queries.items():
               params = urllib.parse.urlencode({
                   "engine": "google_events",
