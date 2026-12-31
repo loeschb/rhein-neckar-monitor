@@ -1212,6 +1212,11 @@
       return ['Top', 'text-emerald-400'];
     }
 
+    function wmoIcon(code) {
+      const t = wmoText(code);
+      return t.startsWith('WMO') ? '🌤️' : (t.split(' ')[0] || '🌤️');
+    }
+
     async function loadWeatherWeekend() {
       setBadge('weatherStatus', 'Lädt…');
       const container = document.getElementById('weatherContent');
@@ -1242,7 +1247,7 @@
         const rows = picked.map(i => {
           const dt = new Date(times[i] + 'T12:00:00');
           const dayLbl = dt.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
-          const icon = (wmoText(d.weather_code?.[i]) || '').split(' ')[0] || '🌤️';
+          const icon = wmoIcon(d.weather_code?.[i]);
           const tMin = Math.round(d.temperature_2m_min?.[i] ?? 0);
           const tMax = Math.round(d.temperature_2m_max?.[i] ?? 0);
           const prob = Math.round(d.precipitation_probability_max?.[i] ?? 0);
@@ -1309,7 +1314,7 @@
         const daylight = formatDaylight(d.daylight_duration?.[0]);
 
         const trendDays = (d.time || []).slice(0, 3).map((dt, dIdx) => {
-          const icon = (wmoText(d.weather_code?.[dIdx]) || '').split(' ')[0] || '🌤️';
+          const icon = wmoIcon(d.weather_code?.[dIdx]);
           const tMin = Math.round(d.temperature_2m_min?.[dIdx] ?? 0);
           const tMax = Math.round(d.temperature_2m_max?.[dIdx] ?? 0);
           const rain = Number(d.precipitation_sum?.[dIdx] ?? 0);
