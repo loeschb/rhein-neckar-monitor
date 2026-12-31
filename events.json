@@ -5,42 +5,48 @@
       "when": "01.01. · 15:00 Uhr",
       "iso": "2027-01-01T15:00",
       "venue": "Festplatz",
-      "link": ""
+      "link": "",
+      "desc": ""
     },
     {
       "title": "Dschungelbuch - das Musical",
       "when": "05.01. · 16:00 Uhr",
       "iso": "2027-01-05T16:00",
       "venue": "Das Wormser, Theater Kultur und Tagungszentrum",
-      "link": ""
+      "link": "",
+      "desc": ""
     },
     {
       "title": "Circus Cristallo - Colossal Extreme",
       "when": "07.01. · 19:00 Uhr",
       "iso": "2027-01-07T19:00",
       "venue": "Festplatz",
-      "link": ""
+      "link": "",
+      "desc": ""
     },
     {
       "title": "Best of...: the Great Ladies in Jazz!",
       "when": "16.01. · 20:00 Uhr",
       "iso": "2027-01-16T20:00",
       "venue": "LincolnTheater",
-      "link": ""
+      "link": "",
+      "desc": ""
     },
     {
       "title": "3. Abonnementkonzert",
       "when": "20.01. · 20:00 Uhr",
       "iso": "2027-01-20T20:00",
       "venue": "Das Wormser, Theater Kultur und Tagungszentrum",
-      "link": ""
+      "link": "",
+      "desc": ""
     },
     {
       "title": "Kings of Floyd",
       "when": "23.01. · 20:00 Uhr",
       "iso": "2027-01-23T20:00",
       "venue": "Das Wormser, Theater Kultur und Tagungszentrum",
-      "link": ""
+      "link": "",
+      "desc": ""
     }
   ],
   "mannheim": [
@@ -49,42 +55,48 @@
       "when": "31.12. · 18:00 Uhr",
       "iso": "2026-12-31T18:00",
       "venue": "Concert Hall Stadthalle Heidelberg",
-      "link": ""
+      "link": "",
+      "desc": ""
     },
     {
       "title": "Coldplay Musik-Dinner Show - Dreifach magische Dinner Show",
       "when": "31.12. · 19:30 Uhr",
       "iso": "2026-12-31T19:30",
       "venue": "Heidelberg Castle",
-      "link": ""
+      "link": "",
+      "desc": ""
     },
     {
       "title": "Silvestersause",
       "when": "31.12. · 20:00 Uhr",
       "iso": "2026-12-31T20:00",
       "venue": "Zwinger 3",
-      "link": ""
+      "link": "",
+      "desc": ""
     },
     {
       "title": "Michael Hofstetter",
       "when": "01.01. · 17:00 Uhr",
       "iso": "2027-01-01T17:00",
       "venue": "Concert Hall Stadthalle Heidelberg",
-      "link": ""
+      "link": "",
+      "desc": ""
     },
     {
       "title": "Magic Kids Show",
       "when": "03.01. · 10:45 Uhr",
       "iso": "2027-01-03T10:45",
       "venue": "Culture and Congress Centre Frauenbad Heidelberg",
-      "link": ""
+      "link": "",
+      "desc": ""
     },
     {
       "title": "Candlelight: Queen & ABBA",
       "when": "03.01. · 19:30 Uhr",
       "iso": "2027-01-03T19:30",
       "venue": "Culture and Congress Centre Frauenbad Heidelberg",
-      "link": ""
+      "link": "",
+      "desc": ""
     }
   ],
   "karlsruhe": [
@@ -93,42 +105,48 @@
       "when": "31.12. · 18:30 Uhr",
       "iso": "2026-12-31T18:30",
       "venue": "Akropolis-Ziegler Restaurant",
-      "link": ""
+      "link": "",
+      "desc": ""
     },
     {
       "title": "Candlelight: Tribut an Queen und die Beatles",
       "when": "02.01. · 16:30 Uhr",
       "iso": "2027-01-02T16:30",
       "venue": "Schlosshotel Karlsruhe",
-      "link": ""
+      "link": "",
+      "desc": ""
     },
     {
       "title": "Der Zauberer von Oz",
       "when": "02.01. · 17:00 Uhr",
       "iso": "2027-01-02T17:00",
       "venue": "Badisches Staatstheater Karlsruhe",
-      "link": ""
+      "link": "",
+      "desc": ""
     },
     {
       "title": "Sinfonisches Jugendblasorchester Karlsruhe, Stefan Kollmann (conductor)",
       "when": "06.01. · 17:00 Uhr",
       "iso": "2027-01-06T17:00",
       "venue": "Badisches Staatstheater Karlsruhe",
-      "link": ""
+      "link": "",
+      "desc": ""
     },
     {
       "title": "Karneval der Tiere",
       "when": "06.01. · 19:00 Uhr",
       "iso": "2027-01-06T19:00",
       "venue": "Staatliches Museum für Naturkunde Karlsruhe",
-      "link": ""
+      "link": "",
+      "desc": ""
     },
     {
       "title": "Die Comedian Harmonists",
       "when": "09.01. · 18:00 Uhr",
       "iso": "2027-01-09T18:00",
       "venue": "Badisches Staatstheater Karlsruhe",
-      "link": ""
+      "link": "",
+      "desc": ""
     }
   ]
 }
