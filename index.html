@@ -1754,11 +1754,13 @@
         return `https://calendar.google.com/calendar/render?${params}`;
       };
 
-      let details = [desc, link].filter(Boolean).join('\n\n');
+      const fallbackSearchUrl = `https://www.google.com/search?q=${encodeURIComponent([title, venue].filter(Boolean).join(' '))}`;
+      const infoLine = link || `Infos & Tickets: ${fallbackSearchUrl}`;
+      let details = [desc, infoLine].filter(Boolean).join('\n\n');
       let url = buildUrl(details);
       if (url.length > 1800 && desc) {
         desc = desc.slice(0, 140).trimEnd() + '…';
-        details = [desc, link].filter(Boolean).join('\n\n');
+        details = [desc, infoLine].filter(Boolean).join('\n\n');
         url = buildUrl(details);
       }
       return url;
