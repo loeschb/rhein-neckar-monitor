@@ -20,12 +20,50 @@ jobs:
           SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
         run: |
           python3 - <<'EOF'
-          import json, os, sys, urllib.parse, urllib.request
+          import json, os, re, sys, urllib.parse, urllib.request
+          from datetime import datetime
 
           api_key = os.environ.get("SERPAPI_API_KEY", "").strip()
           if not api_key:
               print("SERPAPI_API_KEY secret is not set.", file=sys.stderr)
               sys.exit(1)
+
+          MONTHS = {
+              "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+              "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+          }
+
+          def to_iso_and_de(when_str: str, start_date: str = ""):
+              src = (when_str or start_date or "").strip()
+              if not src:
+                  return "9999-12-31T23:59", ""
+              m = re.search(r"([A-Za-z]{3})\s+(\d{1,2})(?:,\s*(\d{1,2}):(\d{2})\s*(AM|PM))?", src, re.I)
+              if not m:
+                  return "9999-12-31T23:59", src
+
+              mon = MONTHS.get(m.group(1).lower(), 12)
+              day = int(m.group(2))
+              hour, minute = 0, 0
+              time_de = ""
+
+              if m.group(3):
+                  hour = int(m.group(3))
+                  minute = int(m.group(4))
+                  ampm = m.group(5).upper()
+                  if ampm == "PM" and hour != 12:
+                      hour += 12
+                  elif ampm == "AM" and hour == 12:
+                      hour = 0
+                  time_de = f" · {hour:02d}:{minute:02d} Uhr"
+
+              now = datetime.now()
+              year = now.year
+              if (mon, day) < (now.month, now.day) and (now.month - mon) > 1:
+                  year += 1
+
+              iso = f"{year:04d}-{mon:02d}-{day:02d}T{hour:02d}:{minute:02d}"
+              label_de = f"{day:02d}.{mon:02d}.{time_de}"
+              return iso, label_de
 
           queries = {
               "worms": {
@@ -33,7 +71,7 @@ jobs:
                   "location": "Worms, Germany",
               },
               "karlsruhe": {
-                  "q": "Veranstaltungen Konzerte in Karlsruhe",
+                  "q": "Veranstaltungen Theater Konzerte in Karlsruhe",
                   "location": "Karlsruhe, Germany",
               },
           }
@@ -54,23 +92,37 @@ jobs:
                   data = json.loads(resp.read().decode("utf-8"))
 
               events = []
-              for ev in (data.get("events_results") or [])[:6]:
+              seen_candlelight = 0
+              for ev in (data.get("events_results") or []):
                   title = (ev.get("title") or "").strip()
                   if not title:
                       continue
-                  when = ((ev.get("date") or {}).get("when") or "").strip()
+                  if "candlelight" in title.lower():
+                      if seen_candlelight >= 1:
+                          continue
+                      seen_candlelight += 1
+
+                  date_obj = ev.get("date") or {}
+                  iso, when_de = to_iso_and_de(date_obj.get("when", ""), date_obj.get("start_date", ""))
                   venue_obj = ev.get("venue") or {}
                   venue = (venue_obj.get("name") or "").strip()
                   if not venue and isinstance(ev.get("address"), list):
                       venue = ", ".join(str(a) for a in ev["address"][:2] if a)
-                  link = (ev.get("link") or "").strip()
+                  ticket_link = ""
+                  if isinstance(ev.get("ticket_info"), list) and ev["ticket_info"]:
+                      ticket_link = (ev["ticket_info"][0].get("link") or "").strip()
+                  link = (ev.get("link") or ticket_link or "").strip()
+
                   events.append({
                       "title": title,
-                      "when": when,
+                      "when": when_de,
+                      "iso": iso,
                       "venue": venue,
                       "link": link,
                   })
-              out[key] = events
+
+              events.sort(key=lambda e: e["iso"])
+              out[key] = events[:6]
 
           with open("events.json", "w", encoding="utf-8") as f:
               json.dump(out, f, ensure_ascii=False, indent=2)
